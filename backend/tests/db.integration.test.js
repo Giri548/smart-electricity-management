@@ -92,6 +92,55 @@ const adminToken = jwt.sign(
     expect(response.body.summary).toBeDefined();
   });
 
+  test('grid API responses match the dashboard telemetry and analytics contracts', async () => {
+    const zones = await request(app)
+      .get('/api/v1/grid/zones')
+      .set('Authorization', `Bearer ${adminToken}`);
+    const analytics = await request(app)
+      .get('/api/v1/grid/analytics')
+      .set('Authorization', `Bearer ${adminToken}`);
+    const telemetry = await request(app)
+      .get('/api/v1/grid/zones/nonexistent-zone/telemetry')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(zones.status).toBe(200);
+    expect(zones.body.telemetryType).toBe('simulated');
+    expect(Array.isArray(zones.body.zones)).toBe(true);
+    expect(analytics.status).toBe(200);
+    expect(analytics.body).toEqual(expect.objectContaining({
+      customerStats: expect.any(Object),
+      billingStats: expect.any(Object),
+      outageStats: expect.any(Object)
+    }));
+    expect(telemetry.status).toBe(200);
+    expect(telemetry.body.telemetryType).toBe('simulated');
+    expect(telemetry.body.telemetry).toEqual([]);
+  });
+
+  test('customer detail endpoints return the arrays and not-found response the UI expects', async () => {
+    const headers = { Authorization: `Bearer ${adminToken}` };
+    const profile = await request(app).get('/api/v1/customers/nonexistent-customer').set(headers);
+    const meters = await request(app).get('/api/v1/customers/nonexistent-customer/meters').set(headers);
+    const consumption = await request(app).get('/api/v1/customers/nonexistent-customer/consumption').set(headers);
+
+    expect(profile.status).toBe(404);
+    expect(profile.body.error.code).toBe('NOT_FOUND');
+    expect(meters.status).toBe(200);
+    expect(meters.body.meters).toEqual([]);
+    expect(consumption.status).toBe(200);
+    expect(consumption.body.consumption).toEqual([]);
+  });
+
+  test('payment API explicitly returns status-only semantics', async () => {
+    const response = await request(app)
+      .get('/api/v1/payments')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body.payments)).toBe(true);
+    expect(response.body.notice).toMatch(/does not transfer money/);
+  });
+
   test.each([
     ['/api/v1/meters', 'meters'],
     ['/api/v1/consumption', 'consumption'],

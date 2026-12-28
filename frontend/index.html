@@ -43,26 +43,26 @@
       <div class="row align-items-center g-5">
         <div class="col-lg-6">
           <span class="badge rounded-pill bg-primary bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-2 mb-3">
-            <span class="live-dot me-2"></span>Next-Gen Smart Grid Operations
+            Role-Based Electricity Management
           </span>
           <h1 class="display-4 fw-extrabold lh-sm mb-3">
             Intelligent Electricity Management for <span class="text-pg-cyan">Modern Cities</span>
           </h1>
           <p class="lead text-white-50 mb-4">
-            PowerGrid delivers real-time grid monitoring, automated smart billing, proactive outage response, and deep energy analytics — unified in one enterprise platform.
+            Manage customer profiles, recorded meter usage, bill and payment status records, and outage reports through role-based dashboards. Grid telemetry is simulated; physical hardware and payment gateways are not connected.
           </p>
           <div class="d-flex flex-wrap gap-3 mb-4">
             <a href="auth.html?mode=register" class="btn btn-pg-primary btn-lg px-4 rounded-pill">
               Get Started <i class="bi bi-arrow-right ms-2"></i>
             </a>
-            <a href="admin-dashboard.html" class="btn btn-outline-light btn-lg px-4 rounded-pill">
-              <i class="bi bi-speedometer2 me-2"></i>Explore Admin Demo
+            <a href="auth.html?mode=login" class="btn btn-outline-light btn-lg px-4 rounded-pill">
+              <i class="bi bi-speedometer2 me-2"></i>Sign In to Your Portal
             </a>
           </div>
           <div class="d-flex flex-wrap gap-4 pt-2 text-white-50 small">
-            <div><i class="bi bi-check-circle-fill text-pg-cyan me-1"></i>99.94% Grid Uptime</div>
-            <div><i class="bi bi-check-circle-fill text-pg-cyan me-1"></i>Real-Time Smart Meters</div>
-            <div><i class="bi bi-check-circle-fill text-pg-cyan me-1"></i>24/7 Outage Dispatch</div>
+            <div><i class="bi bi-check-circle-fill text-pg-cyan me-1"></i>Role-Based Access</div>
+            <div><i class="bi bi-check-circle-fill text-pg-cyan me-1"></i>Backend Records</div>
+            <div><i class="bi bi-info-circle-fill text-pg-cyan me-1"></i>Simulated Telemetry</div>
           </div>
         </div>
 
@@ -70,75 +70,69 @@
           <div class="hero-stat-card">
             <div class="d-flex justify-content-between align-items-center mb-4">
               <div>
-                <h6 class="text-white-50 mb-1 small text-uppercase">Live Grid Telemetry</h6>
-                <h5 class="mb-0 fw-bold">Metropolitan Power Ring</h5>
+                <h6 class="text-white-50 mb-1 small text-uppercase">Integration Status</h6>
+                <h5 class="mb-0 fw-bold">Available Application Data</h5>
               </div>
-              <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2">
-                <span class="live-dot me-1"></span> Grid Stable
+              <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-2">
+                Backend Records
               </span>
             </div>
             <div class="row g-3 mb-4">
               <div class="col-6">
                 <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.06)">
-                  <div class="text-white-50 small mb-1">Active Load</div>
-                  <div class="fs-3 fw-bold text-white" id="heroLiveLoad">293.5 <span class="fs-6 text-pg-cyan">MW</span></div>
-                  <div class="small text-success"><i class="bi bi-arrow-down-right"></i> 4.2% vs peak</div>
+                  <div class="text-white-50 small mb-1">Grid Telemetry</div>
+                  <div class="fs-4 fw-bold text-white">Simulated</div>
+                  <div class="small text-white-50">Not a hardware feed</div>
                 </div>
               </div>
               <div class="col-6">
                 <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.06)">
-                  <div class="text-white-50 small mb-1">Grid Frequency</div>
-                  <div class="fs-3 fw-bold text-white" id="heroLiveFreq">50.00 <span class="fs-6 text-pg-cyan">Hz</span></div>
-                  <div class="small text-info"><i class="bi bi-activity"></i> Nominal band</div>
+                  <div class="text-white-50 small mb-1">Hardware</div>
+                  <div class="fs-4 fw-bold text-white">Not Connected</div>
+                  <div class="small text-white-50">No physical meter feed</div>
                 </div>
               </div>
               <div class="col-6">
                 <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.06)">
-                  <div class="text-white-50 small mb-1">Connected Meters</div>
-                  <div class="fs-3 fw-bold text-white">54,210</div>
-                  <div class="small text-white-50">5 active zones</div>
+                  <div class="text-white-50 small mb-1">Payment Gateway</div>
+                  <div class="fs-4 fw-bold text-white">Not Connected</div>
+                  <div class="small text-white-50">Status records only</div>
                 </div>
               </div>
               <div class="col-6">
                 <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.06)">
-                  <div class="text-white-50 small mb-1">Renewable Mix</div>
-                  <div class="fs-3 fw-bold text-white">38.4<span class="fs-6 text-pg-cyan">%</span></div>
-                  <div class="small text-success"><i class="bi bi-sun"></i> Solar + Wind</div>
+                  <div class="text-white-50 small mb-1">Usage Data</div>
+                  <div class="fs-4 fw-bold text-white">Recorded</div>
+                  <div class="small text-white-50">No automatic collection</div>
                 </div>
               </div>
             </div>
-            <div class="d-flex justify-content-between align-items-center small text-white-50 mb-2">
-              <span>Capacity Utilization</span>
-              <span class="text-white fw-semibold">74%</span>
-            </div>
-            <div class="progress" style="height:8px; background:rgba(255,255,255,0.12)">
-              <div class="progress-bar bg-info" style="width: 74%"></div>
-            </div>
+            <div class="small text-white-50">Dashboards display records returned by the configured backend.</div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Overview Stats Bar -->
+  <!-- Current integration capabilities -->
   <section id="overview" class="py-5 bg-white border-bottom">
     <div class="container py-3">
       <div class="row g-4 text-center">
         <div class="col-6 col-lg-3">
-          <h2 class="fw-bold text-navy mb-1">54K+</h2>
-          <p class="text-muted mb-0">Smart Meters Active</p>
+          <h2 class="fw-bold text-navy mb-1">Customer</h2>
+          <p class="text-muted mb-0">Profile and usage records</p>
         </div>
         <div class="col-6 col-lg-3">
-          <h2 class="fw-bold text-pg-blue mb-1">99.94%</h2>
-          <p class="text-muted mb-0">Supply Reliability</p>
+          <h2 class="fw-bold text-pg-blue mb-1">Operations</h2>
+          <p class="text-muted mb-0">Admin and officer workflows</p>
         </div>
         <div class="col-6 col-lg-3">
-          <h2 class="fw-bold text-navy mb-1">18 min</h2>
-          <p class="text-muted mb-0">Avg. Outage Response</p>
+          <h2 class="fw-bold text-navy mb-1">Backend</h2>
+          <p class="text-muted mb-0">Database-backed API records</p>
         </div>
         <div class="col-6 col-lg-3">
-          <h2 class="fw-bold text-pg-blue mb-1">38%</h2>
-          <p class="text-muted mb-0">Clean Energy Integration</p>
+          <h2 class="fw-bold text-pg-blue mb-1">Simulated</h2>
+          <p class="text-muted mb-0">Grid telemetry only</p>
         </div>
       </div>
     </div>
@@ -149,29 +143,29 @@
     <div class="container py-4">
       <div class="text-center max-w-2xl mx-auto mb-5">
         <span class="text-pg-blue fw-semibold text-uppercase small">Core Platform</span>
-        <h2 class="fw-bold text-navy mt-2">Everything Needed to Run a Smart Grid</h2>
+        <h2 class="fw-bold text-navy mt-2">Capabilities Available in PowerGrid</h2>
         <p class="text-muted">Built for utility administrators, field electricity officers, and residential or commercial consumers.</p>
       </div>
       <div class="row g-4">
         <div class="col-md-6 col-lg-4">
           <div class="pg-card pg-card-hover p-4 h-100">
             <div class="feature-icon-box mb-3"><i class="bi bi-broadcast-pin"></i></div>
-            <h5 class="fw-bold text-navy">Live Grid Monitoring</h5>
-            <p class="text-muted mb-0">Track substation load, voltage stability, and frequency in real time across every distribution zone.</p>
+            <h5 class="fw-bold text-navy">Grid Telemetry Records</h5>
+            <p class="text-muted mb-0">Review backend-simulated zone values. No real-time physical hardware feed is connected.</p>
           </div>
         </div>
         <div class="col-md-6 col-lg-4">
           <div class="pg-card pg-card-hover p-4 h-100">
             <div class="feature-icon-box mb-3"><i class="bi bi-receipt-cutoff"></i></div>
-            <h5 class="fw-bold text-navy">Automated Smart Billing</h5>
-            <p class="text-muted mb-0">Generate accurate monthly invoices from meter readings with instant status tracking and printable receipts.</p>
+            <h5 class="fw-bold text-navy">Bill Status Records</h5>
+            <p class="text-muted mb-0">Review bill amounts and recorded status. The application does not process payments.</p>
           </div>
         </div>
         <div class="col-md-6 col-lg-4">
           <div class="pg-card pg-card-hover p-4 h-100">
             <div class="feature-icon-box mb-3"><i class="bi bi-exclamation-octagon"></i></div>
             <h5 class="fw-bold text-navy">Outage Management</h5>
-            <p class="text-muted mb-0">Report power interruptions, dispatch field officers, and publish live estimated restoration times.</p>
+            <p class="text-muted mb-0">Record outage reports, assignments, and status updates. Dispatch and restoration estimates are not automated.</p>
           </div>
         </div>
         <div class="col-md-6 col-lg-4">
@@ -185,7 +179,7 @@
           <div class="pg-card pg-card-hover p-4 h-100">
             <div class="feature-icon-box mb-3"><i class="bi bi-graph-up-arrow"></i></div>
             <h5 class="fw-bold text-navy">Reports & Analytics</h5>
-            <p class="text-muted mb-0">Interactive daily, weekly, and monthly consumption reports alongside revenue and area-wise breakdowns.</p>
+            <p class="text-muted mb-0">Charts summarize available backend consumption and bill records; missing records remain empty.</p>
           </div>
         </div>
         <div class="col-md-6 col-lg-4">
@@ -206,20 +200,20 @@
         <div class="col-lg-5">
           <span class="text-pg-blue fw-semibold text-uppercase small">Tailored Experience</span>
           <h2 class="fw-bold text-navy mt-2 mb-3">Dedicated Dashboards for Every Role</h2>
-          <p class="text-muted mb-4">Whether you are checking your home electricity bill or balancing city-wide feeder loads, PowerGrid gives you the exact tools you need.</p>
+          <p class="text-muted mb-4">Customers can review their records while admins and officers manage supported utility workflows. Physical grid controls are not connected.</p>
           <div class="d-flex flex-column gap-3">
             <div class="d-flex gap-3">
               <div class="text-pg-blue fs-4"><i class="bi bi-house-check"></i></div>
               <div>
                 <h6 class="fw-bold text-navy mb-1">Customer Self-Service Portal</h6>
-                <p class="text-muted small mb-0">Monitor monthly usage, pay bills, download invoices, and report local outages in seconds.</p>
+                <p class="text-muted small mb-0">Review recorded usage, bills and payment statuses, download bill details, and report outages. No payments are processed.</p>
               </div>
             </div>
             <div class="d-flex gap-3">
               <div class="text-pg-blue fs-4"><i class="bi bi-building-gear"></i></div>
               <div>
                 <h6 class="fw-bold text-navy mb-1">Admin & Officer Command Center</h6>
-                <p class="text-muted small mb-0">Manage customers, track live grid zones, resolve outage tickets, and analyze revenue trends.</p>
+                <p class="text-muted small mb-0">Manage supported customer and utility records, with explicitly simulated grid telemetry.</p>
               </div>
             </div>
           </div>
@@ -230,16 +224,16 @@
               <div class="pg-card p-4 bg-pg-gradient text-white h-100">
                 <i class="bi bi-person-badge fs-2 text-pg-cyan mb-3 d-block"></i>
                 <h5 class="fw-bold">Customer Dashboard</h5>
-                <p class="text-white-50 small mb-3">View kWh consumption, current bills, payment history, and outage alerts.</p>
-                <a href="customer-dashboard.html" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">Open Portal</a>
+                <p class="text-white-50 small mb-3">View recorded usage, bills, payment-status history, and outage reports. No payments are processed.</p>
+                <a href="auth.html?mode=login" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">Customer Sign In</a>
               </div>
             </div>
             <div class="col-sm-6">
               <div class="pg-card p-4 bg-navy text-white h-100">
                 <i class="bi bi-cpu fs-2 text-pg-cyan mb-3 d-block"></i>
                 <h5 class="fw-bold">Admin & Officer Hub</h5>
-                <p class="text-white-50 small mb-3">Full grid monitoring, billing, outage dispatch, customers, and analytics.</p>
-                <a href="admin-dashboard.html" class="btn btn-pg-primary btn-sm rounded-pill px-3">Open Portal</a>
+                <p class="text-white-50 small mb-3">Manage supported customer and utility records and view simulated grid telemetry.</p>
+                <a href="auth.html?mode=login" class="btn btn-pg-primary btn-sm rounded-pill px-3">Admin / Officer Sign In</a>
               </div>
             </div>
           </div>
@@ -253,49 +247,14 @@
     <div class="container py-4">
       <div class="row g-5">
         <div class="col-lg-5">
-          <span class="text-pg-blue fw-semibold text-uppercase small">24/7 Support</span>
-          <h2 class="fw-bold text-navy mt-2 mb-3">Contact PowerGrid</h2>
-          <p class="text-muted mb-4">Have questions about smart meter installation, commercial connections, or billing support? Reach out to our team.</p>
-          <div class="d-flex flex-column gap-3 text-muted">
-            <div><i class="bi bi-geo-alt-fill text-pg-blue me-2"></i> 420 Energy Corridor, Smart City HQ</div>
-            <div><i class="bi bi-telephone-fill text-pg-blue me-2"></i> 1800-POWER-GRID (Toll Free)</div>
-            <div><i class="bi bi-envelope-fill text-pg-blue me-2"></i> support@powergrid-smart.com</div>
-          </div>
+          <span class="text-pg-blue fw-semibold text-uppercase small">Support</span>
+          <h2 class="fw-bold text-navy mt-2 mb-3">Support Information</h2>
+          <p class="text-muted mb-4">Support contact details are not configured for this application.</p>
         </div>
         <div class="col-lg-7">
           <div class="pg-card p-4 p-md-5">
-            <form id="contactForm" novalidate>
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label fw-medium">Full Name</label>
-                  <input type="text" class="form-control" required placeholder="John Doe" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-medium">Email Address</label>
-                  <input type="email" class="form-control" required placeholder="john@example.com" />
-                </div>
-                <div class="col-12">
-                  <label class="form-label fw-medium">Subject</label>
-                  <select class="form-select">
-                    <option>New Electricity Connection</option>
-                    <option>Billing & Invoice Inquiry</option>
-                    <option>Smart Meter Support</option>
-                    <option>Emergency Outage Escalation</option>
-                  </select>
-                </div>
-                <div class="col-12">
-                  <label class="form-label fw-medium">Message</label>
-                  <textarea class="form-control" rows="4" required placeholder="How can we help you?"></textarea>
-                </div>
-                <div class="col-12">
-                  <button type="submit" class="btn btn-pg-primary px-4 py-2 rounded-pill">
-                    Send Message <i class="bi bi-send ms-2"></i>
-                  </button>
-                </div>
-              </div>
-            </form>
-            <div id="contactSuccess" class="alert alert-success mt-3 d-none mb-0">
-              <i class="bi bi-check-circle-fill me-2"></i>Thank you! Our PowerGrid support team has received your message.
+            <div class="alert alert-info mb-0" role="status">
+              No contact service is connected. This page cannot send or store support messages.
             </div>
           </div>
         </div>
@@ -309,37 +268,10 @@
       <div class="d-flex align-items-center gap-2 text-white fw-semibold">
         <i class="bi bi-lightning-charge-fill text-pg-cyan"></i> PowerGrid – Smart Electricity Management System
       </div>
-      <div>© 2026 PowerGrid Utilities Inc. All rights reserved.</div>
+      <div>PowerGrid - Smart Electricity Management System</div>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    // Subtle live telemetry simulation on landing hero
-    setInterval(() => {
-      const loadEl = document.getElementById('heroLiveLoad');
-      const freqEl = document.getElementById('heroLiveFreq');
-      if (loadEl) {
-        const load = (290 + Math.random() * 12).toFixed(1);
-        loadEl.innerHTML = `${load} <span class="fs-6 text-pg-cyan">MW</span>`;
-      }
-      if (freqEl) {
-        const freq = (49.95 + Math.random() * 0.1).toFixed(2);
-        freqEl.innerHTML = `${freq} <span class="fs-6 text-pg-cyan">Hz</span>`;
-      }
-    }, 3000);
-
-    // Contact form feedback
-    document.getElementById('contactForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!e.target.checkValidity()) {
-        e.target.classList.add('was-validated');
-        return;
-      }
-      document.getElementById('contactSuccess').classList.remove('d-none');
-      e.target.reset();
-      e.target.classList.remove('was-validated');
-    });
-  </script>
 </body>
 </html>

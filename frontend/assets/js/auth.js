@@ -53,14 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   if (params.get('mode') === 'register') switchTab('register');
 
-  // Keep the role-specific account hint without filling credentials.
   document.querySelectorAll('input[name="loginRole"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-      if (radio.value === 'customer') loginEmail.value = 'customer@powergrid.com';
-      if (radio.value === 'admin') loginEmail.value = 'admin@powergrid.com';
-      if (radio.value === 'officer') loginEmail.value = 'officer@powergrid.com';
-      clearAlert();
-    });
+    radio.addEventListener('change', clearAlert);
   });
 
   document.getElementById('forgotPassLink').addEventListener('click', (e) => {

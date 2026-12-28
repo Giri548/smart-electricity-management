@@ -240,7 +240,22 @@ describe('admin dashboard API integration', () => {
     expect(page.elements.get('adminCustomersBody').innerHTML).toContain('No customer records are available');
     expect(page.elements.get('adminBillsBody').innerHTML).toContain('No bill records are available');
     expect(page.elements.get('adminOutagesBody').innerHTML).toContain('No outage records are available');
+    expect(page.elements.get('adminCustomersBody').innerHTML).toContain('colspan="8"');
     expect(page.elements.get('adminMonthlyChartEmpty').classList.contains('d-none')).toBe(false);
+  });
+
+  test('customer directory displays only returned consumption records in its usage column', async () => {
+    const payloads = createPayloads();
+    payloads['/consumption'].consumption = [
+      { id: 'consumption-1', customer_id: 'customer-1', units_kwh: '15.5' },
+      { id: 'consumption-2', customer_id: 'customer-1', units_kwh: '20' }
+    ];
+    const request = jest.fn(async route => payloads[route]);
+    const page = await startDashboard({ request });
+    const row = page.elements.get('adminCustomersBody').innerHTML;
+
+    expect(row).toContain('35.5 kWh');
+    expect(row.match(/<td\b/g)).toHaveLength(8);
   });
 
   test('filters customers and groups report charts by the selected period', async () => {

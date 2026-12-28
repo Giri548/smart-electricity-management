@@ -588,6 +588,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         const meterLabel = customerMeters.length
           ? customerMeters.map(meter => meter.meter_number).join(', ')
           : 'No meter';
+        const customerUsage = data.consumption
+          .filter(record => record.customer_id === customer.id)
+          .map(record => Number(record.units_kwh))
+          .filter(Number.isFinite);
+        const usageLabel = customerUsage.length
+          ? formatUnits(customerUsage.reduce((total, units) => total + units, 0))
+          : 'No records';
         return `
           <tr>
             <td class="fw-semibold text-navy">${escapeHtml(customer.public_code || customer.id)}</td>
@@ -595,6 +602,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <td><code>${escapeHtml(meterLabel)}</code></td>
             <td>${escapeHtml(customer.area)}</td>
             <td>${escapeHtml(customer.customer_type)}</td>
+            <td>${escapeHtml(usageLabel)}</td>
             <td>${statusBadge(customer.status)}</td>
             <td><div class="d-flex gap-1">
               <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-action="customer-details" data-id="${escapeHtml(customer.id)}">Details</button>
@@ -602,7 +610,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div></td>
           </tr>`;
       }).join('')
-      : emptyRow(7, data.customers.length ? 'No matching customers found.' : 'No customer records are available.');
+      : emptyRow(8, data.customers.length ? 'No matching customers found.' : 'No customer records are available.');
   }
 
   function renderMeters() {

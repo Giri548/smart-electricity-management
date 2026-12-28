@@ -23,7 +23,7 @@ npm ci
 Copy-Item .env.example .env
 ```
 
-Edit `backend/.env` and set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and a strong, random `JWT_SECRET` (at least 32 random bytes). Set `CORS_ORIGIN` to the exact frontend origin; multiple origins may be comma-separated.
+Edit `backend/.env` and set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and a strong, random `JWT_SECRET` (at least 32 random bytes). Set `CORS_ORIGIN` to the exact frontend origin; multiple origins may be comma-separated. The local example allows both `http://localhost:8080` and `http://127.0.0.1:8080`; keep only the origins actually used by your frontend.
 
 To enter MySQL credentials in a local masked PowerShell prompt and create a protected `.env` without printing the password, run `.\configure-local-env.ps1` from `backend/`. The script refuses to overwrite an existing `.env`.
 
