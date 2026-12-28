@@ -87,10 +87,10 @@
 | 6. Customer, meter, and consumption APIs | Complete (code), database runtime blocked | Ownership checks and role restrictions implemented |
 | 7. Billing and payment APIs | Complete (code), database runtime blocked | Payment endpoints record status only |
 | 8. Outage and grid monitoring APIs | Complete (code), database runtime blocked | Simulated telemetry is explicitly labeled |
-| 9. Frontend integration | In progress | API client, JWT login/registration, and dashboard role guards integrated |
-| 10. Automated tests and security checks | Pending | |
-| 11. Documentation and final validation | Pending | |
-| 12. GitHub PR preparation | Pending | Push and PR creation require explicit approval |
+| 9. Frontend integration | Complete (core) | API client, JWT login/registration, and dashboard role guards integrated |
+| 10. Automated tests and security checks | In progress | Jest/Supertest suite passing; database integration and browser testing blocked |
+| 11. Documentation and final validation | In progress | API/setup documentation complete; HTTP validation passed |
+| 12. GitHub PR preparation | Blocked | Push and PR creation require explicit approval |
 
 ## Test and Validation Log
 
@@ -101,7 +101,10 @@
 | npm availability | Passed | npm 11.17.0 |
 | MySQL CLI availability | Blocked | `mysql` not found |
 | mysqld availability | Blocked | `mysqld` not found |
-| Existing automated tests | Passed for new app smoke tests | 3 Jest/Supertest tests passed |
+| Jest/Supertest suite | Passed | 9 tests passed |
+| HTTP health endpoint | Passed | 200 OK; database reported not_configured |
+| HTTP frontend root | Passed | 200 OK with text/html |
+| Unknown API route | Passed | JSON 404 with NOT_FOUND code |
 
 ## Known Blockers
 
