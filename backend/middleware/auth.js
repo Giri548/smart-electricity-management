@@ -1,7 +1,8 @@
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
+const { getPool } = require('../database/pool');
 
-function authenticate(req, res, next) {
+async function authenticate(req, res, next) {
   if (!env.jwtSecret) {
     return res.status(500).json({
       error: { code: 'SERVER_CONFIGURATION', message: 'Authentication is not configured' }
@@ -17,13 +18,37 @@ function authenticate(req, res, next) {
     });
   }
 
+  let claims;
   try {
-    req.user = jwt.verify(token, env.jwtSecret);
-    return next();
+    claims = jwt.verify(token, env.jwtSecret);
   } catch (error) {
     return res.status(401).json({
       error: { code: 'INVALID_TOKEN', message: 'The session has expired or the token is invalid' }
     });
+  }
+
+  if (!claims || typeof claims !== 'object' || typeof claims.sub !== 'string' || !claims.sub) {
+    return res.status(401).json({
+      error: { code: 'INVALID_TOKEN', message: 'The session has expired or the token is invalid' }
+    });
+  }
+
+  try {
+    const [users] = await getPool().execute(
+      'SELECT role, is_active FROM users WHERE id = ? LIMIT 1',
+      [claims.sub]
+    );
+    const account = users[0];
+    if (!account || !account.is_active) {
+      return res.status(401).json({
+        error: { code: 'INVALID_TOKEN', message: 'The session is expired, invalid, or no longer active' }
+      });
+    }
+
+    req.user = { ...claims, role: account.role };
+    return next();
+  } catch (error) {
+    return next(error);
   }
 }
 

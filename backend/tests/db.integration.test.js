@@ -3,20 +3,57 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'database-test-secret-not-for
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const app = require('../app');
 const env = require('../config/env');
 const { getPool, closePool } = require('../database/pool');
 
 const enabled = env.databaseConfigured;
 const seededAuthEnabled = enabled && Boolean(process.env.SEED_DEMO_PASSWORD);
-const adminToken = jwt.sign(
-  { sub: 'read-only-api-test', role: 'admin', email: 'api-test@example.invalid' },
-  env.jwtSecret || process.env.JWT_SECRET
-);
+const createdUserIds = [];
+let adminToken;
+let officerToken;
+let customerToken;
 
-(enabled ? describe : describe.skip)('read-only database-backed API integration', () => {
+(enabled ? describe : describe.skip)('database-backed API integration', () => {
+  beforeAll(async () => {
+    const [activeUsers] = await getPool().execute(
+      'SELECT id, role FROM users WHERE is_active = TRUE'
+    );
+    const activeUserFor = role => activeUsers.find(user => user.role === role);
+    const createPrincipal = async role => {
+      const id = crypto.randomUUID();
+      const email = `integration-${role}-${id}@example.invalid`;
+      const passwordHash = await bcrypt.hash(crypto.randomUUID(), 12);
+      await getPool().execute(
+        'INSERT INTO users (id, email, password_hash, role, name) VALUES (?, ?, ?, ?, ?)',
+        [id, email, passwordHash, role, `Integration ${role}`]
+      );
+      createdUserIds.push(id);
+      return { id, role, email };
+    };
+
+    const admin = activeUserFor('admin') || await createPrincipal('admin');
+    const officer = activeUserFor('officer') || await createPrincipal('officer');
+    const customer = await createPrincipal('customer');
+    const secret = env.jwtSecret || process.env.JWT_SECRET;
+    adminToken = jwt.sign({ sub: admin.id, role: admin.role }, secret);
+    officerToken = jwt.sign({ sub: officer.id, role: officer.role }, secret);
+    customerToken = jwt.sign({ sub: customer.id, role: customer.role }, secret);
+  });
+
   afterAll(async () => {
-    await closePool();
+    try {
+      if (createdUserIds.length) {
+        const placeholders = createdUserIds.map(() => '?').join(', ');
+        await getPool().execute(
+          `DELETE FROM users WHERE id IN (${placeholders})`,
+          createdUserIds
+        );
+      }
+    } finally {
+      await closePool();
+    }
   });
 
   test('connects to MySQL', async () => {
@@ -71,10 +108,6 @@ const adminToken = jwt.sign(
     ['POST', '/api/v1/bills'],
     ['POST', '/api/v1/assignments']
   ])('officers cannot use admin-only %s %s endpoints', async (method, url) => {
-    const officerToken = jwt.sign(
-      { sub: 'officer-role-test', role: 'officer', email: 'officer-test@example.invalid' },
-      env.jwtSecret || process.env.JWT_SECRET
-    );
     const response = await request(app)[method.toLowerCase()](url)
       .set('Authorization', `Bearer ${officerToken}`)
       .send({});
@@ -148,24 +181,16 @@ const adminToken = jwt.sign(
     ['/api/v1/payments', 'payments'],
     ['/api/v1/outages', 'outages']
   ])('customer-scoped %s data is isolated by JWT subject', async (url, key) => {
-    const otherCustomerToken = jwt.sign(
-      { sub: crypto.randomUUID(), role: 'customer', email: 'other-customer@example.invalid' },
-      env.jwtSecret || process.env.JWT_SECRET
-    );
     const response = await request(app)
       .get(url)
-      .set('Authorization', `Bearer ${otherCustomerToken}`);
+      .set('Authorization', `Bearer ${customerToken}`);
 
     expect(response.status).toBe(200);
     expect(response.body[key]).toEqual([]);
   });
 
   test('customer profile and nested records reject another customer identity', async () => {
-    const otherCustomerToken = jwt.sign(
-      { sub: crypto.randomUUID(), role: 'customer', email: 'other-customer@example.invalid' },
-      env.jwtSecret || process.env.JWT_SECRET
-    );
-    const headers = { Authorization: `Bearer ${otherCustomerToken}` };
+    const headers = { Authorization: `Bearer ${customerToken}` };
 
     const profile = await request(app).get('/api/v1/customers/not-owned').set(headers);
     const meters = await request(app).get('/api/v1/customers/not-owned/meters').set(headers);

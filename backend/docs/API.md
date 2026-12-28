@@ -4,7 +4,7 @@ Base URL: `http://localhost:3000/api/v1`
 
 ## Authentication
 
-Send authenticated requests with `Authorization: Bearer <token>`.
+Send authenticated requests with `Authorization: Bearer <token>`. Every request checks that the account still exists and is active; deactivated accounts are rejected, and authorization uses the account's current database role.
 
 ### Health
 
