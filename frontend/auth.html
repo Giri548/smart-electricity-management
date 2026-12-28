@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login & Register – PowerGrid</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="assets/css/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card row g-0">
+      <!-- Left Branding Panel -->
+      <div class="col-lg-5 auth-side d-flex flex-column justify-content-between">
+        <div>
+          <a href="index.html" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none fw-bold fs-4 mb-4">
+            <span class="brand-badge"><i class="bi bi-lightning-charge-fill"></i></span>
+            <span>Power<span class="text-pg-cyan">Grid</span></span>
+          </a>
+          <h3 class="fw-bold mb-3">Smart Electricity Access Portal</h3>
+          <p class="text-white-50 mb-4">
+            Sign in with your role to access live grid telemetry, automated billing, outage reporting, or customer analytics.
+          </p>
+          <div class="p-3 rounded-3 mb-3" style="background:rgba(255,255,255,0.08)">
+            <div class="small fw-semibold text-pg-cyan mb-2"><i class="bi bi-key me-1"></i>Demo Accounts (Password: password123)</div>
+            <div class="small text-white-50 d-flex flex-column gap-1">
+              <div><strong class="text-white">Customer:</strong> customer@powergrid.com</div>
+              <div><strong class="text-white">Admin:</strong> admin@powergrid.com</div>
+              <div><strong class="text-white">Officer:</strong> officer@powergrid.com</div>
+            </div>
+          </div>
+        </div>
+        <div class="small text-white-50">
+          <a href="index.html" class="text-white-50 text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Home</a>
+        </div>
+      </div>
+
+      <!-- Right Form Panel -->
+      <div class="col-lg-7 p-4 p-md-5 bg-white">
+        <!-- Mode Toggle -->
+        <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active fw-semibold rounded-2" id="tabLogin" type="button">Sign In</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold rounded-2" id="tabRegister" type="button">New Customer Register</button>
+          </li>
+        </ul>
+
+        <div id="authAlert" class="alert d-none py-2 small"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" novalidate>
+          <label class="form-label fw-semibold small text-muted mb-2">Select Login Role</label>
+          <div class="btn-group w-100 role-pill-group mb-3" role="group">
+            <input type="radio" class="btn-check" name="loginRole" id="roleCustomer" value="customer" checked />
+            <label class="btn btn-outline-primary" for="roleCustomer"><i class="bi bi-person me-1"></i>Customer</label>
+
+            <input type="radio" class="btn-check" name="loginRole" id="roleAdmin" value="admin" />
+            <label class="btn btn-outline-primary" for="roleAdmin"><i class="bi bi-shield-lock me-1"></i>Admin</label>
+
+            <input type="radio" class="btn-check" name="loginRole" id="roleOfficer" value="officer" />
+            <label class="btn btn-outline-primary" for="roleOfficer"><i class="bi bi-tools me-1"></i>Officer</label>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+              <input type="email" id="loginEmail" class="form-control" value="customer@powergrid.com" required placeholder="Enter your email" />
+            </div>
+            <div class="invalid-feedback d-block d-none" id="loginEmailErr">Please enter a valid email address.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+              <input type="password" id="loginPassword" class="form-control" value="password123" required minlength="6" placeholder="Enter your password" />
+            </div>
+            <div class="invalid-feedback d-block d-none" id="loginPassErr">Password must be at least 6 characters.</div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-4 small">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="rememberMe" checked />
+              <label class="form-check-label text-muted" for="rememberMe">Remember me</label>
+            </div>
+            <a href="#" class="text-pg-blue text-decoration-none" id="forgotPassLink">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-pg-primary w-100 py-2 rounded-3 fs-6">
+            Sign In to Dashboard <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="registerForm" class="d-none" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Full Name</label>
+              <input type="text" id="regName" class="form-control" required placeholder="e.g. Rohan Verma" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Phone Number</label>
+              <input type="tel" id="regPhone" class="form-control" required placeholder="+91 98765 00000" />
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium">Email Address</label>
+              <input type="email" id="regEmail" class="form-control" required placeholder="you@example.com" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Area / Zone</label>
+              <select id="regArea" class="form-select">
+                <option>North Zone</option>
+                <option>Central Hub</option>
+                <option>East Sector</option>
+                <option>West Industrial</option>
+                <option>South District</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Connection Type</label>
+              <select id="regType" class="form-select">
+                <option>Residential</option>
+                <option>Commercial</option>
+                <option>Industrial</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Password</label>
+              <input type="password" id="regPassword" class="form-control" required minlength="6" placeholder="Min 6 characters" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Confirm Password</label>
+              <input type="password" id="regConfirm" class="form-control" required placeholder="Repeat password" />
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-pg-primary w-100 py-2 rounded-3 fs-6">
+                Create Customer Account <i class="bi bi-person-plus ms-1"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>
