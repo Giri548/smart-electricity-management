@@ -1,0 +1,69 @@
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'database-test-secret-not-for-production';
+
+const request = require('supertest');
+const jwt = require('jsonwebtoken');
+const app = require('../app');
+const env = require('../config/env');
+const { getPool, closePool } = require('../database/pool');
+
+const enabled = env.databaseConfigured;
+const adminToken = jwt.sign(
+  { sub: 'read-only-api-test', role: 'admin', email: 'api-test@example.invalid' },
+  env.jwtSecret || process.env.JWT_SECRET
+);
+
+(enabled ? describe : describe.skip)('read-only database-backed API integration', () => {
+  afterAll(async () => {
+    await closePool();
+  });
+
+  test('connects to MySQL', async () => {
+    const [rows] = await getPool().query('SELECT 1 AS ok');
+    expect(rows[0].ok).toBe(1);
+  });
+
+  test('the initial schema migration is recorded', async () => {
+    const [rows] = await getPool().execute(
+      'SELECT name FROM migrations WHERE name = ?',
+      ['001_powergrid_schema.sql']
+    );
+    expect(rows).toHaveLength(1);
+  });
+
+  test('health check reports MySQL ready', async () => {
+    const response = await request(app).get('/api/v1/health');
+    expect(response.status).toBe(200);
+    expect(response.body.database).toBe('connected');
+    expect(response.body.databaseReady).toBe(true);
+  });
+
+  test.each([
+    ['/api/v1/users', 'users'],
+    ['/api/v1/customers', 'customers'],
+    ['/api/v1/meters', 'meters'],
+    ['/api/v1/readings', 'readings'],
+    ['/api/v1/consumption', 'consumption'],
+    ['/api/v1/bills', 'bills'],
+    ['/api/v1/payments', 'payments'],
+    ['/api/v1/outages', 'outages'],
+    ['/api/v1/assignments', 'assignments'],
+    ['/api/v1/grid/zones', 'zones'],
+    ['/api/v1/activities', 'activities']
+  ])('GET %s reads database records without mutation', async (url, key) => {
+    const response = await request(app)
+      .get(url)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body[key])).toBe(true);
+  });
+
+  test('dashboard summary reads aggregate data without mutation', async () => {
+    const response = await request(app)
+      .get('/api/v1/dashboard/summary')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.summary).toBeDefined();
+  });
+});

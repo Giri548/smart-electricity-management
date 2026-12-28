@@ -7,9 +7,11 @@
     "dev": "nodemon server.js",
     "start": "node server.js",
     "test": "jest --runInBand",
+    "test:db": "jest --runInBand tests/db.integration.test.js",
     "test:watch": "jest --watch",
     "lint": "node utils/checkSyntax.js",
     "db:migrate": "node database/migrate.js",
+    "db:inspect": "node database/inspectDatabase.js",
     "db:seed": "node seeders/seed.js"
   },
   "keywords": [],

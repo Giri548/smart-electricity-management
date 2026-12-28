@@ -3,8 +3,14 @@ process.env.JWT_SECRET = 'test-only-secret-with-enough-length';
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const app = require('../app');
+const env = require('../config/env');
+const { closePool } = require('../database/pool');
 
 describe('PowerGrid application', () => {
+  afterAll(async () => {
+    await closePool();
+  });
+
   test('GET /api/v1/health returns service status', async () => {
     const response = await request(app).get('/api/v1/health');
 
@@ -13,12 +19,12 @@ describe('PowerGrid application', () => {
     expect(response.body.service).toBe('powergrid-api');
   });
 
-  test('health check identifies an unconfigured database', async () => {
+  test('health check accurately reports database readiness', async () => {
     const response = await request(app).get('/api/v1/health');
 
     expect(response.status).toBe(200);
-    expect(response.body.database).toBe('not_configured');
-    expect(response.body.databaseReady).toBe(false);
+    expect(response.body.database).toBe(env.databaseConfigured ? 'connected' : 'not_configured');
+    expect(response.body.databaseReady).toBe(env.databaseConfigured);
   });
 
   test('CORS allows the configured frontend origin and rejects other origins', async () => {

@@ -25,6 +25,8 @@ Copy-Item .env.example .env
 
 Edit `backend/.env` and set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and a strong, random `JWT_SECRET` (at least 32 random bytes). Set `CORS_ORIGIN` to the exact frontend origin; multiple origins may be comma-separated.
 
+To enter MySQL credentials in a local masked PowerShell prompt and create a protected `.env` without printing the password, run `.\configure-local-env.ps1` from `backend/`. The script refuses to overwrite an existing `.env`.
+
 The database account needs permission to create/use the configured database and create tables. For example, a DBA can provision a local account with:
 
 ```sql
@@ -39,13 +41,23 @@ Configure matching values in `.env`. Run the versioned, non-destructive schema m
 npm run db:migrate
 ```
 
-Optionally set `SEED_DEMO_PASSWORD` to a strong password of at least 12 characters in `.env` and create the repeatable demo accounts/data:
+Inspect existing table names and column definitions before migrating:
+
+```powershell
+npm run db:inspect
+```
+
+The migration runner only issues `CREATE DATABASE IF NOT EXISTS` and `CREATE TABLE IF NOT EXISTS`; review the inspection output for existing tables with incompatible definitions before applying it.
+
+Optionally set `SEED_DEMO_PASSWORD` to a strong password of at least 12 characters in `.env` and create repeatable demo records:
+
+To enter it locally without echoing it, run `.\configure-seed-password.ps1` from `backend/`. It refuses to replace an existing seed password.
 
 ```powershell
 npm run db:seed
 ```
 
-The seeder never stores plaintext passwords. It sets all seeded demo account passwords to `SEED_DEMO_PASSWORD`; do not use a demo seed in production.
+The seeder never stores plaintext passwords. It hashes the supplied seed password for newly inserted accounts. Existing rows are never updated; duplicate keys are no-ops. Do not use a demo seed in production.
 
 ## Start and validate
 
@@ -57,6 +69,7 @@ For development with automatic restart, use `npm run dev`. The API listens on `P
 
 ```powershell
 npm test
+npm run test:db
 npm run lint
 ```
 
