@@ -1,3 +1,5 @@
+process.env.JWT_SECRET = 'test-only-secret-with-enough-length';
+
 const request = require('supertest');
 const app = require('../src/app');
 
@@ -22,5 +24,19 @@ describe('PowerGrid application', () => {
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+
+  test('auth login validates required fields before database access', async () => {
+    const response = await request(app).post('/api/v1/auth/login').send({});
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  test('auth me rejects a missing bearer token', async () => {
+    const response = await request(app).get('/api/v1/auth/me');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHORIZED');
   });
 });

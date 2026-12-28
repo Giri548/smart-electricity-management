@@ -7,6 +7,7 @@ const { rateLimit } = require('express-rate-limit');
 
 const env = require('./config/env');
 const healthRouter = require('./routes/health');
+const authRouter = require('./routes/auth');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -22,6 +23,7 @@ if (env.nodeEnv !== 'test') {
 }
 
 app.use('/api/v1/health', healthRouter);
+app.use('/api/v1/auth', authRouter);
 
 app.use('/api', rateLimit({
   windowMs: 15 * 60 * 1000,
