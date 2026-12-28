@@ -5,7 +5,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   pgInitSidebar();
 
-  const session = pgGetSession();
+  const session = window.PG_API ? PG_API.requireRoles(['admin', 'officer']) : pgGetSession();
+  if (!session) return;
   if (session && (session.role === 'admin' || session.role === 'officer')) {
     document.getElementById('adminNameDisplay').textContent = session.name;
     document.getElementById('adminIdDisplay').textContent = session.role === 'officer' ? `Electricity Officer (${session.employeeId || 'OFF'})` : `System Admin (${session.employeeId || 'ADM'})`;

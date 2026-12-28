@@ -45,6 +45,7 @@ function pgInitSidebar() {
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
       pgClearSession();
+      if (window.PG_API) PG_API.clearSession();
       window.location.href = 'auth.html?mode=login';
     });
   }

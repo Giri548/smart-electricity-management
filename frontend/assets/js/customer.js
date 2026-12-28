@@ -5,7 +5,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   pgInitSidebar();
 
-  const session = pgGetSession();
+  const session = window.PG_API ? PG_API.requireRoles(['customer']) : pgGetSession();
+  if (!session) return;
   const customers = pgGet(PG_KEYS.CUSTOMERS);
   const currentCustomer = (session && session.customerId)
     ? (customers.find(c => c.id === session.customerId) || customers[0])

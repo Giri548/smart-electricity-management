@@ -70,7 +70,7 @@
 - [x] Outage APIs
 - [x] Grid monitoring and analytics APIs
 - [ ] Activity and dashboard APIs
-- [ ] Frontend API integration
+- [x] Frontend API integration (authentication and route guards)
 - [ ] Automated tests
 - [ ] Documentation and setup instructions
 - [ ] GitHub branch and PR preparation
@@ -87,7 +87,7 @@
 | 6. Customer, meter, and consumption APIs | Complete (code), database runtime blocked | Ownership checks and role restrictions implemented |
 | 7. Billing and payment APIs | Complete (code), database runtime blocked | Payment endpoints record status only |
 | 8. Outage and grid monitoring APIs | Complete (code), database runtime blocked | Simulated telemetry is explicitly labeled |
-| 9. Frontend integration | Pending | |
+| 9. Frontend integration | In progress | API client, JWT login/registration, and dashboard role guards integrated |
 | 10. Automated tests and security checks | Pending | |
 | 11. Documentation and final validation | Pending | |
 | 12. GitHub PR preparation | Pending | Push and PR creation require explicit approval |

@@ -73,35 +73,26 @@ document.addEventListener('DOMContentLoaded', () => {
       showAlert('Please enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
-      showAlert('Password must be at least 6 characters long.');
+    if (password.length < 8) {
+      showAlert('Password must be at least 8 characters long.');
       return;
     }
 
-    const users = pgGet(PG_KEYS.USERS);
-    const user = users.find(u => u.email.toLowerCase() === email && u.password === password && u.role === role);
-
-    if (!user) {
-      showAlert(`Invalid ${role} credentials. Please check the demo accounts on the left.`);
-      return;
-    }
-
-    pgSetSession({
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      customerId: user.customerId || null,
-      employeeId: user.employeeId || null
+    PG_API.request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, role })
+    }).then(result => {
+      PG_API.setSession(result.token, result.user);
+      pgSetSession(result.user);
+      showAlert(`Welcome back, ${result.user.name}! Redirecting...`, 'success');
+      setTimeout(() => {
+        window.location.href = result.user.role === 'customer'
+          ? 'customer-dashboard.html'
+          : 'admin-dashboard.html';
+      }, 600);
+    }).catch(error => {
+      showAlert(error.message);
     });
-
-    showAlert(`Welcome back, ${user.name}! Redirecting...`, 'success');
-    setTimeout(() => {
-      if (user.role === 'customer') {
-        window.location.href = 'customer-dashboard.html';
-      } else {
-        window.location.href = 'admin-dashboard.html';
-      }
-    }, 600);
   });
 
   // Register submit
@@ -125,8 +116,8 @@ document.addEventListener('DOMContentLoaded', () => {
       showAlert('Please enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
-      showAlert('Password must be at least 6 characters.');
+    if (password.length < 8) {
+      showAlert('Password must be at least 8 characters.');
       return;
     }
     if (password !== confirm) {
@@ -134,40 +125,18 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const users = pgGet(PG_KEYS.USERS);
-    if (users.some(u => u.email.toLowerCase() === email)) {
-      showAlert('An account with this email already exists.');
-      return;
-    }
-
-    const customers = pgGet(PG_KEYS.CUSTOMERS);
-    const newId = 'CUST-' + (1000 + customers.length + 1);
-    const meterNo = 'MTR-' + Math.floor(450000 + Math.random() * 49999);
-
-    customers.push({
-      id: newId,
-      name,
-      email,
-      phone,
-      meterNo,
-      area,
-      type,
-      status: 'Active',
-      monthlyUnits: 0,
-      address: `${area}, Smart City`,
-      joined: new Date().toISOString().split('T')[0]
+    PG_API.request('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, phone, email, area, type, password })
+    }).then(result => {
+      PG_API.setSession(result.token, result.user);
+      pgSetSession(result.user);
+      showAlert('Account created successfully! Redirecting to your dashboard...', 'success');
+      setTimeout(() => {
+        window.location.href = 'customer-dashboard.html';
+      }, 700);
+    }).catch(error => {
+      showAlert(error.message);
     });
-    pgSet(PG_KEYS.CUSTOMERS, customers);
-
-    users.push({ email, password, role: 'customer', name, customerId: newId });
-    pgSet(PG_KEYS.USERS, users);
-
-    pgAddActivity(`New customer ${name} registered (${area})`, 'bi-person-plus', 'primary');
-    pgSetSession({ email, name, role: 'customer', customerId: newId });
-
-    showAlert('Account created successfully! Redirecting to your dashboard...', 'success');
-    setTimeout(() => {
-      window.location.href = 'customer-dashboard.html';
-    }, 700);
   });
 });
