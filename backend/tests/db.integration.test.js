@@ -2,6 +2,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'database-test-secret-not-for
 
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const app = require('../app');
 const env = require('../config/env');
 const { getPool, closePool } = require('../database/pool');
@@ -66,6 +67,41 @@ const adminToken = jwt.sign(
 
     expect(response.status).toBe(200);
     expect(response.body.summary).toBeDefined();
+  });
+
+  test.each([
+    ['/api/v1/meters', 'meters'],
+    ['/api/v1/consumption', 'consumption'],
+    ['/api/v1/bills', 'bills'],
+    ['/api/v1/payments', 'payments'],
+    ['/api/v1/outages', 'outages']
+  ])('customer-scoped %s data is isolated by JWT subject', async (url, key) => {
+    const otherCustomerToken = jwt.sign(
+      { sub: crypto.randomUUID(), role: 'customer', email: 'other-customer@example.invalid' },
+      env.jwtSecret || process.env.JWT_SECRET
+    );
+    const response = await request(app)
+      .get(url)
+      .set('Authorization', `Bearer ${otherCustomerToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body[key]).toEqual([]);
+  });
+
+  test('customer profile and nested records reject another customer identity', async () => {
+    const otherCustomerToken = jwt.sign(
+      { sub: crypto.randomUUID(), role: 'customer', email: 'other-customer@example.invalid' },
+      env.jwtSecret || process.env.JWT_SECRET
+    );
+    const headers = { Authorization: `Bearer ${otherCustomerToken}` };
+
+    const profile = await request(app).get('/api/v1/customers/not-owned').set(headers);
+    const meters = await request(app).get('/api/v1/customers/not-owned/meters').set(headers);
+    const consumption = await request(app).get('/api/v1/customers/not-owned/consumption').set(headers);
+
+    expect(profile.status).toBe(403);
+    expect(meters.status).toBe(403);
+    expect(consumption.status).toBe(403);
   });
 
   (seededAuthEnabled ? describe : describe.skip)('seeded account authentication', () => {

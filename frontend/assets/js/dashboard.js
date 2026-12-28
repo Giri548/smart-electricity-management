@@ -2,6 +2,10 @@
    PowerGrid - Shared Dashboard Utilities
    ========================================================= */
 
+function pgFormatCurrency(val) {
+  return '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function pgInitSidebar() {
   const sidebar = document.getElementById('pgSidebar');
   const backdrop = document.getElementById('sidebarBackdrop');

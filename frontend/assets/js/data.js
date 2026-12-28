@@ -79,8 +79,4 @@ function pgAddActivity(text, icon = 'bi-activity', color = 'primary') {
   pgSet(PG_KEYS.ACTIVITIES, list.slice(0, 12));
 }
 
-function pgFormatCurrency(val) {
-  return '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
 pgInitData();
