@@ -64,8 +64,8 @@
 - [x] Database migrations and seed scripts
 - [x] Authentication and JWT
 - [x] Role-based authorization
-- [ ] Customer APIs
-- [ ] Meter and consumption APIs
+- [x] Customer APIs
+- [x] Meter and consumption APIs
 - [ ] Billing and payment-status APIs
 - [ ] Outage APIs
 - [ ] Grid monitoring and analytics APIs
@@ -84,7 +84,7 @@
 | 3. Express server and MySQL configuration | Complete | Express/static server and MySQL pool added; credentials not configured |
 | 4. Database schema, migrations, and seeders | Complete (code), runtime blocked | Migration and repeatable seed code added; MySQL unavailable |
 | 5. Authentication and authorization | Complete (code), database runtime blocked | Bcrypt, JWT, bearer auth, and role middleware implemented |
-| 6. Customer, meter, and consumption APIs | Pending | |
+| 6. Customer, meter, and consumption APIs | Complete (code), database runtime blocked | Ownership checks and role restrictions implemented |
 | 7. Billing and payment APIs | Pending | |
 | 8. Outage and grid monitoring APIs | Pending | |
 | 9. Frontend integration | Pending | |

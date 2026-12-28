@@ -39,4 +39,11 @@ describe('PowerGrid application', () => {
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHORIZED');
   });
+
+  test('customer API requires authentication', async () => {
+    const response = await request(app).get('/api/v1/customers');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('UNAUTHORIZED');
+  });
 });
