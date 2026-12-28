@@ -66,9 +66,9 @@
 - [x] Role-based authorization
 - [x] Customer APIs
 - [x] Meter and consumption APIs
-- [ ] Billing and payment-status APIs
-- [ ] Outage APIs
-- [ ] Grid monitoring and analytics APIs
+- [x] Billing and payment-status APIs
+- [x] Outage APIs
+- [x] Grid monitoring and analytics APIs
 - [ ] Activity and dashboard APIs
 - [ ] Frontend API integration
 - [ ] Automated tests
@@ -85,8 +85,8 @@
 | 4. Database schema, migrations, and seeders | Complete (code), runtime blocked | Migration and repeatable seed code added; MySQL unavailable |
 | 5. Authentication and authorization | Complete (code), database runtime blocked | Bcrypt, JWT, bearer auth, and role middleware implemented |
 | 6. Customer, meter, and consumption APIs | Complete (code), database runtime blocked | Ownership checks and role restrictions implemented |
-| 7. Billing and payment APIs | Pending | |
-| 8. Outage and grid monitoring APIs | Pending | |
+| 7. Billing and payment APIs | Complete (code), database runtime blocked | Payment endpoints record status only |
+| 8. Outage and grid monitoring APIs | Complete (code), database runtime blocked | Simulated telemetry is explicitly labeled |
 | 9. Frontend integration | Pending | |
 | 10. Automated tests and security checks | Pending | |
 | 11. Documentation and final validation | Pending | |

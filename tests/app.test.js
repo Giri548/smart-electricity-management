@@ -46,4 +46,19 @@ describe('PowerGrid application', () => {
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHORIZED');
   });
+
+  test('bill API requires authentication', async () => {
+    const response = await request(app).get('/api/v1/bills');
+    expect(response.status).toBe(401);
+  });
+
+  test('outage API requires authentication', async () => {
+    const response = await request(app).get('/api/v1/outages');
+    expect(response.status).toBe(401);
+  });
+
+  test('grid API requires authentication', async () => {
+    const response = await request(app).get('/api/v1/grid/zones');
+    expect(response.status).toBe(401);
+  });
 });

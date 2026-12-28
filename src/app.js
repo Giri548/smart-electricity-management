@@ -9,6 +9,9 @@ const env = require('./config/env');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const customersRouter = require('./routes/customers');
+const billsRouter = require('./routes/bills');
+const outagesRouter = require('./routes/outages');
+const gridRouter = require('./routes/grid');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -26,6 +29,9 @@ if (env.nodeEnv !== 'test') {
 app.use('/api/v1/health', healthRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/customers', customersRouter);
+app.use('/api/v1/bills', billsRouter);
+app.use('/api/v1/outages', outagesRouter);
+app.use('/api/v1/grid', gridRouter);
 
 app.use('/api', rateLimit({
   windowMs: 15 * 60 * 1000,
