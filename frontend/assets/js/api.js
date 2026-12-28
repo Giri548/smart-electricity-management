@@ -1,5 +1,5 @@
 const PG_API = {
-  baseUrl: '/api/v1',
+  baseUrl: window.PG_API_BASE_URL || 'http://localhost:3000/api/v1',
   tokenKey: 'pg_api_token',
   userKey: 'pg_api_user',
 
