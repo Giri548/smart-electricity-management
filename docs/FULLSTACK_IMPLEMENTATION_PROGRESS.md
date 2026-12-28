@@ -59,9 +59,9 @@
 
 - [x] Backend project initialization
 - [x] Express application configuration
-- [ ] Environment variable management
-- [ ] MySQL connection pooling
-- [ ] Database migrations and seed scripts
+- [x] Environment variable management
+- [x] MySQL connection pooling
+- [x] Database migrations and seed scripts
 - [ ] Authentication and JWT
 - [ ] Role-based authorization
 - [ ] Customer APIs
@@ -81,8 +81,8 @@
 |---|---|---|
 | 1. Repository and environment audit | Complete | Repository, git state, frontend, and local environment audited |
 | 2. Backend project setup | Complete | Dependencies and folder structure initialized |
-| 3. Express server and MySQL configuration | In progress | Express/static server and MySQL pool added; credentials not configured |
-| 4. Database schema, migrations, and seeders | Pending | Blocked if MySQL is not provisioned |
+| 3. Express server and MySQL configuration | Complete | Express/static server and MySQL pool added; credentials not configured |
+| 4. Database schema, migrations, and seeders | Complete (code), runtime blocked | Migration and repeatable seed code added; MySQL unavailable |
 | 5. Authentication and authorization | Pending | |
 | 6. Customer, meter, and consumption APIs | Pending | |
 | 7. Billing and payment APIs | Pending | |
