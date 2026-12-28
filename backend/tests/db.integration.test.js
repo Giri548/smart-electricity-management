@@ -60,6 +60,29 @@ const adminToken = jwt.sign(
     expect(Array.isArray(response.body[key])).toBe(true);
   });
 
+  test.each([
+    ['GET', '/api/v1/users'],
+    ['POST', '/api/v1/users'],
+    ['PATCH', '/api/v1/users/not-owned/active'],
+    ['POST', '/api/v1/customers'],
+    ['PUT', '/api/v1/customers/not-owned'],
+    ['POST', '/api/v1/meters'],
+    ['PATCH', '/api/v1/meters/not-owned/status'],
+    ['POST', '/api/v1/bills'],
+    ['POST', '/api/v1/assignments']
+  ])('officers cannot use admin-only %s %s endpoints', async (method, url) => {
+    const officerToken = jwt.sign(
+      { sub: 'officer-role-test', role: 'officer', email: 'officer-test@example.invalid' },
+      env.jwtSecret || process.env.JWT_SECRET
+    );
+    const response = await request(app)[method.toLowerCase()](url)
+      .set('Authorization', `Bearer ${officerToken}`)
+      .send({});
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe('FORBIDDEN');
+  });
+
   test('dashboard summary reads aggregate data without mutation', async () => {
     const response = await request(app)
       .get('/api/v1/dashboard/summary')
