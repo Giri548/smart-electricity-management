@@ -57,8 +57,8 @@
 
 ## Implementation Checklist
 
-- [ ] Backend project initialization
-- [ ] Express application configuration
+- [x] Backend project initialization
+- [x] Express application configuration
 - [ ] Environment variable management
 - [ ] MySQL connection pooling
 - [ ] Database migrations and seed scripts
@@ -80,8 +80,8 @@
 | Phase | Status | Notes |
 |---|---|---|
 | 1. Repository and environment audit | Complete | Repository, git state, frontend, and local environment audited |
-| 2. Backend project setup | Pending | Next action |
-| 3. Express server and MySQL configuration | Pending | |
+| 2. Backend project setup | Complete | Dependencies and folder structure initialized |
+| 3. Express server and MySQL configuration | In progress | Express/static server and MySQL pool added; credentials not configured |
 | 4. Database schema, migrations, and seeders | Pending | Blocked if MySQL is not provisioned |
 | 5. Authentication and authorization | Pending | |
 | 6. Customer, meter, and consumption APIs | Pending | |
@@ -101,7 +101,7 @@
 | npm availability | Passed | npm 11.17.0 |
 | MySQL CLI availability | Blocked | `mysql` not found |
 | mysqld availability | Blocked | `mysqld` not found |
-| Existing automated tests | Not available | No test files or test configuration found |
+| Existing automated tests | Passed for new app smoke tests | 3 Jest/Supertest tests passed |
 
 ## Known Blockers
 

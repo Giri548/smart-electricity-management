@@ -1,0 +1,45 @@
+const path = require('path');
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const morgan = require('morgan');
+const { rateLimit } = require('express-rate-limit');
+
+const env = require('./config/env');
+const healthRouter = require('./routes/health');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+
+const app = express();
+
+app.disable('x-powered-by');
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(cors({ origin: env.corsOrigin, credentials: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: false }));
+
+if (env.nodeEnv !== 'test') {
+  app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
+}
+
+app.use('/api/v1/health', healthRouter);
+
+app.use('/api', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false
+}));
+
+app.use(express.static(env.frontendRoot));
+
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/')) return notFound(req, res);
+  if (req.accepts('html')) {
+    return res.sendFile(path.join(env.frontendRoot, 'index.html'));
+  }
+  return next();
+});
+
+app.use(errorHandler);
+
+module.exports = app;
