@@ -61,6 +61,22 @@ describe('PowerGrid application', () => {
     expect(response.body.error.code).toBe('UNAUTHORIZED');
   });
 
+  test.each([
+    ['invalid', 'not.a.valid.jwt'],
+    ['expired', jwt.sign(
+      { sub: 'user-1', role: 'customer', email: 'customer@example.com' },
+      process.env.JWT_SECRET,
+      { expiresIn: -1 }
+    )]
+  ])('auth me rejects an %s bearer token', async (_label, token) => {
+    const response = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('INVALID_TOKEN');
+  });
+
   test('customer API requires authentication', async () => {
     const response = await request(app).get('/api/v1/customers');
 

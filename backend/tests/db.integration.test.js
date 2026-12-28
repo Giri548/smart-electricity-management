@@ -7,6 +7,7 @@ const env = require('../config/env');
 const { getPool, closePool } = require('../database/pool');
 
 const enabled = env.databaseConfigured;
+const seededAuthEnabled = enabled && Boolean(process.env.SEED_DEMO_PASSWORD);
 const adminToken = jwt.sign(
   { sub: 'read-only-api-test', role: 'admin', email: 'api-test@example.invalid' },
   env.jwtSecret || process.env.JWT_SECRET
@@ -65,5 +66,41 @@ const adminToken = jwt.sign(
 
     expect(response.status).toBe(200);
     expect(response.body.summary).toBeDefined();
+  });
+
+  (seededAuthEnabled ? describe : describe.skip)('seeded account authentication', () => {
+    test.each([
+      ['customer', 'customer@powergrid.com'],
+      ['admin', 'admin@powergrid.com']
+    ])('logs in the %s role and validates its JWT', async (role, email) => {
+      const login = await request(app)
+        .post('/api/v1/auth/login')
+        .send({ email, password: process.env.SEED_DEMO_PASSWORD, role });
+
+      expect(login.status).toBe(200);
+      expect(login.body.user.role).toBe(role);
+      expect(login.body.token).toEqual(expect.any(String));
+
+      const session = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${login.body.token}`);
+      expect(session.status).toBe(200);
+      expect(session.body.user.email).toBe(email);
+      expect(session.body.user.role).toBe(role);
+    });
+
+    test('rejects an incorrect password without returning a token', async () => {
+      const response = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: 'customer@powergrid.com',
+          password: `invalid-${Date.now()}-${Math.random()}`,
+          role: 'customer'
+        });
+
+      expect(response.status).toBe(401);
+      expect(response.body.error.code).toBe('INVALID_CREDENTIALS');
+      expect(response.body.token).toBeUndefined();
+    });
   });
 });

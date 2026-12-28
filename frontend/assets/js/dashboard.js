@@ -44,11 +44,42 @@ function pgInitSidebar() {
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
-      pgClearSession();
-      if (window.PG_API) PG_API.clearSession();
-      window.location.href = 'auth.html?mode=login';
+      PG_API.logout();
     });
   }
+}
+
+async function pgAuthenticateDashboard(allowedRoles) {
+  const gate = document.getElementById('dashboardAuthGate');
+  const message = document.getElementById('dashboardAuthMessage');
+  const retryButton = document.getElementById('dashboardAuthRetry');
+  const signInLink = document.getElementById('dashboardAuthSignIn');
+  const dashboard = document.getElementById('dashboardShell');
+
+  async function verifySession() {
+    retryButton.disabled = true;
+    retryButton.classList.add('d-none');
+    signInLink.classList.add('d-none');
+    message.textContent = 'Verifying your session...';
+
+    try {
+      const session = await PG_API.requireRoles(allowedRoles);
+      if (!session) return null;
+      gate.classList.add('d-none');
+      dashboard.classList.remove('d-none');
+      return session;
+    } catch (error) {
+      message.textContent = `${error.message} Please retry or sign in again.`;
+      retryButton.classList.remove('d-none');
+      signInLink.classList.remove('d-none');
+      return null;
+    } finally {
+      retryButton.disabled = false;
+    }
+  }
+
+  retryButton.addEventListener('click', verifySession);
+  return verifySession();
 }
 
 function pgToast(message, type = 'success') {

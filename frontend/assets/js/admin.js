@@ -2,11 +2,10 @@
    PowerGrid - Admin & Officer Dashboard Logic
    ========================================================= */
 
-document.addEventListener('DOMContentLoaded', () => {
-  pgInitSidebar();
-
-  const session = window.PG_API ? PG_API.requireRoles(['admin', 'officer']) : pgGetSession();
+document.addEventListener('DOMContentLoaded', async () => {
+  const session = await pgAuthenticateDashboard(['admin', 'officer']);
   if (!session) return;
+  pgInitSidebar();
   if (session && (session.role === 'admin' || session.role === 'officer')) {
     document.getElementById('adminNameDisplay').textContent = session.name;
     document.getElementById('adminIdDisplay').textContent = session.role === 'officer' ? `Electricity Officer (${session.employeeId || 'OFF'})` : `System Admin (${session.employeeId || 'ADM'})`;

@@ -2,14 +2,16 @@ const PG_API = {
   baseUrl: window.PG_API_BASE_URL || 'http://localhost:3000/api/v1',
   tokenKey: 'pg_api_token',
   userKey: 'pg_api_user',
+  roles: ['customer', 'admin', 'officer'],
 
   getToken() {
-    return localStorage.getItem(this.tokenKey);
+    return sessionStorage.getItem(this.tokenKey) || localStorage.getItem(this.tokenKey);
   },
 
   getUser() {
     try {
-      return JSON.parse(localStorage.getItem(this.userKey));
+      const savedUser = sessionStorage.getItem(this.userKey) || localStorage.getItem(this.userKey);
+      return savedUser ? JSON.parse(savedUser) : null;
     } catch {
       return null;
     }
@@ -17,21 +19,92 @@ const PG_API = {
 
   isExpired(token) {
     try {
-      const payload = JSON.parse(atob(String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      return !payload.exp || payload.exp * 1000 <= Date.now();
+      const parts = String(token).split('.');
+      if (parts.length !== 3) return true;
+
+      const encodedPayload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payloadText = atob(encodedPayload.padEnd(Math.ceil(encodedPayload.length / 4) * 4, '='));
+      const payload = JSON.parse(payloadText);
+      return !Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now();
     } catch {
       return true;
     }
   },
 
-  setSession(token, user) {
-    localStorage.setItem(this.tokenKey, token);
-    localStorage.setItem(this.userKey, JSON.stringify(user));
+  setSession(token, user, rememberMe = true) {
+    if (typeof token !== 'string' || !token || !user || !user.id ||
+        !this.roles.includes(user.role) || !user.email) {
+      throw new Error('The server returned an invalid session.');
+    }
+
+    this.clearSession();
+    const storage = rememberMe ? localStorage : sessionStorage;
+    storage.setItem(this.tokenKey, token);
+    storage.setItem(this.userKey, JSON.stringify(user));
   },
 
   clearSession() {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
+    sessionStorage.removeItem(this.tokenKey);
+    sessionStorage.removeItem(this.userKey);
+  },
+
+  dashboardPath(role) {
+    if (role === 'customer') return 'customer-dashboard.html';
+    if (role === 'admin' || role === 'officer') return 'admin-dashboard.html';
+    return null;
+  },
+
+  redirectToLogin() {
+    window.location.replace('auth.html?mode=login');
+  },
+
+  async requireRoles(allowedRoles) {
+    const token = this.getToken();
+    if (!token || this.isExpired(token)) {
+      this.clearSession();
+      this.redirectToLogin();
+      return null;
+    }
+
+    let verifiedUser;
+    try {
+      const response = await this.request('/auth/me');
+      const savedUser = this.getUser();
+      const claims = response.user;
+      if (!savedUser || !claims || savedUser.id !== claims.sub ||
+          savedUser.email !== claims.email || savedUser.role !== claims.role) {
+        this.clearSession();
+        this.redirectToLogin();
+        return null;
+      }
+      verifiedUser = savedUser;
+    } catch (error) {
+      if (error.status === 401) {
+        this.clearSession();
+        this.redirectToLogin();
+        return null;
+      }
+      throw error;
+    }
+
+    if (!allowedRoles.includes(verifiedUser.role)) {
+      const destination = this.dashboardPath(verifiedUser.role);
+      if (destination) {
+        window.location.replace(destination);
+      } else {
+        this.clearSession();
+        this.redirectToLogin();
+      }
+      return null;
+    }
+    return verifiedUser;
+  },
+
+  logout() {
+    this.clearSession();
+    this.redirectToLogin();
   },
 
   async request(path, options = {}) {
@@ -56,19 +129,13 @@ const PG_API = {
       this.clearSession();
     }
     if (!response.ok) {
-      throw new Error(body.error?.message || 'The request could not be completed.');
+      const error = new Error(body.error?.message || 'The request could not be completed.');
+      error.status = response.status;
+      throw error;
     }
     return body;
-  },
-
-  requireRoles(allowedRoles) {
-    const token = this.getToken();
-    const user = this.getUser();
-    if (!token || this.isExpired(token) || !user || !allowedRoles.includes(user.role)) {
-      this.clearSession();
-      window.location.href = 'auth.html?mode=login';
-      return null;
-    }
-    return user;
   }
 };
+
+localStorage.removeItem('pg_session_v1');
+localStorage.removeItem('pg_users_v1');

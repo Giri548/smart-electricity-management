@@ -10,7 +10,15 @@
   <link href="assets/css/styles.css" rel="stylesheet" />
 </head>
 <body>
-  <div class="dashboard-shell">
+  <div id="dashboardAuthGate" class="container min-vh-100 d-flex align-items-center justify-content-center py-4" role="status" aria-live="polite">
+    <div class="pg-card p-4 text-center">
+      <div class="spinner-border spinner-border-sm text-primary mb-3" aria-hidden="true"></div>
+      <p id="dashboardAuthMessage" class="mb-3">Verifying your session...</p>
+      <button id="dashboardAuthRetry" type="button" class="btn btn-outline-primary d-none">Retry</button>
+      <a id="dashboardAuthSignIn" class="btn btn-link d-none" href="auth.html?mode=login">Sign in</a>
+    </div>
+  </div>
+  <div id="dashboardShell" class="dashboard-shell d-none">
     <!-- Sidebar -->
     <aside class="pg-sidebar" id="pgSidebar">
       <div class="pg-sidebar-header">

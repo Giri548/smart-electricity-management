@@ -7,16 +7,8 @@ const PG_KEYS = {
   BILLS: 'pg_bills_v1',
   OUTAGES: 'pg_outages_v1',
   ACTIVITIES: 'pg_activities_v1',
-  ZONES: 'pg_zones_v1',
-  SESSION: 'pg_session_v1',
-  USERS: 'pg_users_v1'
+  ZONES: 'pg_zones_v1'
 };
-
-const PG_DEFAULT_USERS = [
-  { email: 'customer@powergrid.com', password: 'password123', role: 'customer', name: 'Aarav Sharma', customerId: 'CUST-1001' },
-  { email: 'admin@powergrid.com', password: 'password123', role: 'admin', name: 'Priya Nair', employeeId: 'ADM-01' },
-  { email: 'officer@powergrid.com', password: 'password123', role: 'officer', name: 'Vikram Patel', employeeId: 'OFF-14' }
-];
 
 const PG_DEFAULT_CUSTOMERS = [
   { id: 'CUST-1001', name: 'Aarav Sharma', email: 'customer@powergrid.com', phone: '+91 98765 43210', meterNo: 'MTR-448901', area: 'North Zone', type: 'Residential', status: 'Active', monthlyUnits: 428, address: '42 Green Park Ave, North Zone', joined: '2023-03-14' },
@@ -64,7 +56,6 @@ const PG_DEFAULT_ACTIVITIES = [
 ];
 
 function pgInitData() {
-  if (!localStorage.getItem(PG_KEYS.USERS)) localStorage.setItem(PG_KEYS.USERS, JSON.stringify(PG_DEFAULT_USERS));
   if (!localStorage.getItem(PG_KEYS.CUSTOMERS)) localStorage.setItem(PG_KEYS.CUSTOMERS, JSON.stringify(PG_DEFAULT_CUSTOMERS));
   if (!localStorage.getItem(PG_KEYS.BILLS)) localStorage.setItem(PG_KEYS.BILLS, JSON.stringify(PG_DEFAULT_BILLS));
   if (!localStorage.getItem(PG_KEYS.OUTAGES)) localStorage.setItem(PG_KEYS.OUTAGES, JSON.stringify(PG_DEFAULT_OUTAGES));
@@ -80,19 +71,6 @@ function pgGet(key) {
 
 function pgSet(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
-}
-
-function pgGetSession() {
-  try { return JSON.parse(localStorage.getItem(PG_KEYS.SESSION)); }
-  catch { return null; }
-}
-
-function pgSetSession(session) {
-  localStorage.setItem(PG_KEYS.SESSION, JSON.stringify(session));
-}
-
-function pgClearSession() {
-  localStorage.removeItem(PG_KEYS.SESSION);
 }
 
 function pgAddActivity(text, icon = 'bi-activity', color = 'primary') {

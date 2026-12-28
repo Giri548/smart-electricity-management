@@ -21,6 +21,16 @@ document.addEventListener('DOMContentLoaded', () => {
     authAlert.classList.add('d-none');
   }
 
+  function setFormLoading(form, loading, label) {
+    const button = form.querySelector('[type="submit"]');
+    if (!button.dataset.idleContent) button.dataset.idleContent = button.innerHTML;
+    button.disabled = loading;
+    form.setAttribute('aria-busy', String(loading));
+    button.innerHTML = loading
+      ? `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>${label}`
+      : button.dataset.idleContent;
+  }
+
   function switchTab(mode) {
     clearAlert();
     if (mode === 'register') {
@@ -43,24 +53,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   if (params.get('mode') === 'register') switchTab('register');
 
-  // Auto-fill demo email on role switch
+  // Keep the role-specific account hint without filling credentials.
   document.querySelectorAll('input[name="loginRole"]').forEach(radio => {
     radio.addEventListener('change', () => {
       if (radio.value === 'customer') loginEmail.value = 'customer@powergrid.com';
       if (radio.value === 'admin') loginEmail.value = 'admin@powergrid.com';
       if (radio.value === 'officer') loginEmail.value = 'officer@powergrid.com';
-      loginPassword.value = 'password123';
       clearAlert();
     });
   });
 
   document.getElementById('forgotPassLink').addEventListener('click', (e) => {
     e.preventDefault();
-    showAlert('Demo Mode: Use password "password123" for all sample accounts.', 'info');
+    showAlert('Password reset is not available yet. Please contact PowerGrid support.', 'info');
   });
 
   // Login submit
-  loginForm.addEventListener('submit', (e) => {
+  loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAlert();
 
@@ -78,25 +87,29 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    PG_API.request('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password, role })
-    }).then(result => {
-      PG_API.setSession(result.token, result.user);
-      pgSetSession(result.user);
+    setFormLoading(loginForm, true, 'Signing in…');
+    try {
+      const result = await PG_API.request('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, role })
+      });
+      const destination = PG_API.dashboardPath(result.user?.role);
+      if (!destination) throw new Error('The server returned an unsupported account role.');
+      PG_API.setSession(result.token, result.user, document.getElementById('rememberMe').checked);
+      loginPassword.value = '';
       showAlert(`Welcome back, ${result.user.name}! Redirecting...`, 'success');
       setTimeout(() => {
-        window.location.href = result.user.role === 'customer'
-          ? 'customer-dashboard.html'
-          : 'admin-dashboard.html';
+        window.location.href = destination;
       }, 600);
-    }).catch(error => {
+    } catch (error) {
       showAlert(error.message);
-    });
+    } finally {
+      setFormLoading(loginForm, false);
+    }
   });
 
   // Register submit
-  registerForm.addEventListener('submit', (e) => {
+  registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAlert();
 
@@ -125,18 +138,27 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    PG_API.request('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({ name, phone, email, area, type, password })
-    }).then(result => {
+    setFormLoading(registerForm, true, 'Creating account…');
+    try {
+      const result = await PG_API.request('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ name, phone, email, area, type, password })
+      });
+      const destination = PG_API.dashboardPath(result.user?.role);
+      if (destination !== 'customer-dashboard.html') {
+        throw new Error('The server returned an unsupported account role.');
+      }
       PG_API.setSession(result.token, result.user);
-      pgSetSession(result.user);
+      document.getElementById('regPassword').value = '';
+      document.getElementById('regConfirm').value = '';
       showAlert('Account created successfully! Redirecting to your dashboard...', 'success');
       setTimeout(() => {
-        window.location.href = 'customer-dashboard.html';
+        window.location.href = destination;
       }, 700);
-    }).catch(error => {
+    } catch (error) {
       showAlert(error.message);
-    });
+    } finally {
+      setFormLoading(registerForm, false);
+    }
   });
 });

@@ -2,11 +2,10 @@
    PowerGrid - Customer Dashboard Logic
    ========================================================= */
 
-document.addEventListener('DOMContentLoaded', () => {
-  pgInitSidebar();
-
-  const session = window.PG_API ? PG_API.requireRoles(['customer']) : pgGetSession();
+document.addEventListener('DOMContentLoaded', async () => {
+  const session = await pgAuthenticateDashboard(['customer']);
   if (!session) return;
+  pgInitSidebar();
   const customers = pgGet(PG_KEYS.CUSTOMERS);
   const currentCustomer = (session && session.customerId)
     ? (customers.find(c => c.id === session.customerId) || customers[0])
