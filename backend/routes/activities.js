@@ -29,8 +29,15 @@ router.get('/', async (req, res, next) => {
 router.post('/', authorizeRoles('admin', 'officer'), async (req, res, next) => {
   try {
     const text = String(req.body.text || '').trim();
-    if (!text) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Activity text is required' } });
-    await recordActivity({ userId: req.user.sub, text, icon: req.body.icon, color: req.body.color });
+    const icon = typeof req.body.icon === 'string' ? req.body.icon.trim() : '';
+    const color = typeof req.body.color === 'string' ? req.body.color.trim() : '';
+    if (!text || text.length > 255) {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Activity text must be a non-empty string of at most 255 characters' } });
+    }
+    if (icon.length > 80 || color.length > 32) {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Activity icon or color is too long' } });
+    }
+    await recordActivity({ userId: req.user.sub, text, icon: icon || undefined, color: color || undefined });
     res.status(201).json({ recorded: true });
   } catch (error) {
     next(error);
