@@ -5,6 +5,7 @@ const frontendRoot = path.resolve(__dirname, '../../frontend');
 const landingPage = fs.readFileSync(path.join(frontendRoot, 'index.html'), 'utf8');
 const authScript = fs.readFileSync(path.join(frontendRoot, 'assets/js/auth.js'), 'utf8');
 const sharedDashboardScript = fs.readFileSync(path.join(frontendRoot, 'assets/js/dashboard.js'), 'utf8');
+const apiScript = fs.readFileSync(path.join(frontendRoot, 'assets/js/api.js'), 'utf8');
 const htmlFiles = ['index.html', 'auth.html', 'customer-dashboard.html', 'admin-dashboard.html']
   .map(file => fs.readFileSync(path.join(frontendRoot, file), 'utf8'));
 
@@ -36,5 +37,11 @@ describe('complete frontend integration audit', () => {
     expect(fs.existsSync(path.join(frontendRoot, 'assets/js/data.js'))).toBe(false);
     expect(htmlFiles.join('\n')).not.toContain('assets/js/data.js');
     expect(sharedDashboardScript).not.toMatch(/\b(pgGet|PG_KEYS|pgDownloadInvoice)\b/);
+  });
+
+  test('shared API requests have a bounded timeout and clear timeout errors', () => {
+    expect(apiScript).toContain('new AbortController()');
+    expect(apiScript).toContain('15000');
+    expect(apiScript).toContain('The PowerGrid server took too long to respond');
   });
 });
