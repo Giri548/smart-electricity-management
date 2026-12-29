@@ -37,4 +37,11 @@ describe('complete frontend integration audit', () => {
     expect(htmlFiles.join('\n')).not.toContain('assets/js/data.js');
     expect(sharedDashboardScript).not.toMatch(/\b(pgGet|PG_KEYS|pgDownloadInvoice)\b/);
   });
+
+  test('dashboard navigation controls expose keyboard and expanded-state behavior', () => {
+    expect(htmlFiles.join('\n')).toContain('aria-controls="pgSidebar"');
+    expect(htmlFiles.join('\n')).toContain('aria-expanded="false"');
+    expect(sharedDashboardScript).toContain("event.key === 'Escape'");
+    expect(sharedDashboardScript).toContain("toggleBtn.setAttribute('aria-expanded'");
+  });
 });
