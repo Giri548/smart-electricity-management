@@ -2,6 +2,7 @@ const PG_API = {
   baseUrl: window.PG_API_BASE_URL || 'http://localhost:3000/api/v1',
   tokenKey: 'pg_api_token',
   userKey: 'pg_api_user',
+  _inFlightMutations: new Map(),
   roles: ['customer', 'admin', 'officer'],
 
   getToken() {
@@ -117,23 +118,42 @@ const PG_API = {
     const activeToken = this.getToken();
     if (activeToken) headers.Authorization = `Bearer ${activeToken}`;
 
-    let response;
-    try {
-      response = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
-    } catch {
-      throw new Error('Unable to reach the PowerGrid server.');
+    const method = String(options.method || 'GET').toUpperCase();
+    const mutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
+    const mutationKey = mutating ? `${method}:${path}:${options.body || ''}` : null;
+    if (mutationKey && this._inFlightMutations.has(mutationKey)) {
+      return this._inFlightMutations.get(mutationKey);
     }
 
-    const body = await response.json().catch(() => ({}));
-    if (response.status === 401) {
-      this.clearSession();
+    const requestPromise = (async () => {
+      let response;
+      try {
+        response = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
+      } catch {
+        throw new Error('Unable to reach the PowerGrid server.');
+      }
+
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        this.clearSession();
+      }
+      if (!response.ok) {
+        const error = new Error(body.error?.message || 'The request could not be completed.');
+        error.status = response.status;
+        throw error;
+      }
+      return body;
+    })();
+
+    if (mutationKey) {
+      this._inFlightMutations.set(mutationKey, requestPromise);
+      try {
+        return await requestPromise;
+      } finally {
+        this._inFlightMutations.delete(mutationKey);
+      }
     }
-    if (!response.ok) {
-      const error = new Error(body.error?.message || 'The request could not be completed.');
-      error.status = response.status;
-      throw error;
-    }
-    return body;
+    return requestPromise;
   }
 };
 
