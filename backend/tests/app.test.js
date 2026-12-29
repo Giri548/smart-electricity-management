@@ -142,4 +142,18 @@ describe('PowerGrid application', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  test('activity creation rejects overlong text before database access', async () => {
+    const token = jwt.sign(
+      { sub: 'officer-1', role: 'officer', email: 'officer@example.com' },
+      process.env.JWT_SECRET
+    );
+    const response = await request(app)
+      .post('/api/v1/activities')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ text: 'A'.repeat(256) });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
