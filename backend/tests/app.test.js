@@ -142,4 +142,18 @@ describe('PowerGrid application', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  test('assignment creation requires outage and officer identifiers', async () => {
+    const token = jwt.sign(
+      { sub: 'admin-1', role: 'admin', email: 'admin@example.com' },
+      process.env.JWT_SECRET
+    );
+    const response = await request(app)
+      .post('/api/v1/assignments')
+      .set('Authorization', `Bearer ${token}`)
+      .send({});
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
