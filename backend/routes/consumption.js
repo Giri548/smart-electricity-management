@@ -35,25 +35,52 @@ router.post('/', authorizeRoles('admin', 'officer'), async (req, res, next) => {
   try {
     const { customerId, meterId, periodStart, periodEnd, unitsKwh } = req.body;
     const unitsError = finiteNumber(unitsKwh, 'unitsKwh');
+    const today = new Date().toISOString().slice(0, 10);
     if (!customerId || !meterId || !validDate(periodStart) || !validDate(periodEnd) ||
-        periodEnd < periodStart || unitsError) {
+        periodEnd < periodStart || periodEnd > today || unitsError) {
       return res.status(400).json({
-        error: { code: 'VALIDATION_ERROR', message: unitsError || 'Valid customer, meter, dates, and non-negative units are required' }
+        error: { code: 'VALIDATION_ERROR', message: unitsError || 'Valid customer, meter, non-future dates, and non-negative units are required' }
       });
     }
-    const [meters] = await getPool().execute(
-      'SELECT id FROM meters WHERE id = ? AND customer_id = ? LIMIT 1',
-      [meterId, customerId]
-    );
-    if (!meters.length) return res.status(400).json({ error: { code: 'METER_CUSTOMER_MISMATCH', message: 'Meter does not belong to the supplied customer' } });
-
-    const id = crypto.randomUUID();
-    await getPool().execute(
-      `INSERT INTO electricity_consumption
-       (id, customer_id, meter_id, period_start, period_end, units_kwh)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [id, customerId, meterId, periodStart, periodEnd, unitsKwh]
-    );
+    const pool = getPool();
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [meters] = await connection.execute(
+        `SELECT m.id FROM meters m
+         JOIN customers c ON c.id = m.customer_id
+         WHERE m.id = ? AND m.customer_id = ? AND m.status = 'Active' AND c.status = 'Active'
+         LIMIT 1`,
+        [meterId, customerId]
+      );
+      if (!meters.length) {
+        await connection.rollback();
+        return res.status(400).json({ error: { code: 'METER_CUSTOMER_MISMATCH', message: 'Active meter does not belong to the supplied active customer' } });
+      }
+      const [overlaps] = await connection.execute(
+        `SELECT id FROM electricity_consumption
+         WHERE meter_id = ? AND period_start <= ? AND period_end >= ?
+         LIMIT 1 FOR UPDATE`,
+        [meterId, periodEnd, periodStart]
+      );
+      if (overlaps.length) {
+        await connection.rollback();
+        return res.status(409).json({ error: { code: 'CONSUMPTION_PERIOD_EXISTS', message: 'A consumption period overlaps this meter period' } });
+      }
+      const id = crypto.randomUUID();
+      await connection.execute(
+        `INSERT INTO electricity_consumption
+         (id, customer_id, meter_id, period_start, period_end, units_kwh)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [id, customerId, meterId, periodStart, periodEnd, unitsKwh]
+      );
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
     res.status(201).json({ consumptionId: id });
   } catch (error) {
     next(error);

@@ -142,4 +142,24 @@ describe('PowerGrid application', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  test('consumption validation rejects future period end dates', async () => {
+    const token = jwt.sign(
+      { sub: 'officer-1', role: 'officer', email: 'officer@example.com' },
+      process.env.JWT_SECRET
+    );
+    const response = await request(app)
+      .post('/api/v1/consumption')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        customerId: 'customer-1',
+        meterId: 'meter-1',
+        periodStart: '2099-01-01',
+        periodEnd: '2099-01-31',
+        unitsKwh: 100
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
