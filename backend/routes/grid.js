@@ -47,22 +47,40 @@ router.post('/telemetry', async (req, res, next) => {
       return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: invalidNumber || 'Zone and valid telemetry values are required' } });
     }
     const pool = getPool();
-    await pool.execute(
-      `INSERT INTO grid_telemetry (id, zone_id, load_mw, voltage_kv, frequency_hz)
-       VALUES (UUID(), ?, ?, ?, ?)`,
-      [zoneId, loadMw, voltageKv, frequencyHz]
-    );
-    await pool.execute(
-      `UPDATE grid_zones
-       SET load_mw = ?, voltage_kv = ?, frequency_hz = ?,
-           status = CASE
-             WHEN ? >= capacity_mw THEN 'Critical'
-             WHEN ? >= capacity_mw * 0.85 THEN 'Warning'
-             ELSE 'Normal'
-           END
-       WHERE id = ?`,
-      [loadMw, voltageKv, frequencyHz, loadMw, loadMw, zoneId]
-    );
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [zones] = await connection.execute(
+        'SELECT id, capacity_mw FROM grid_zones WHERE id = ? LIMIT 1',
+        [zoneId]
+      );
+      if (!zones.length) {
+        await connection.rollback();
+        return res.status(404).json({ error: { code: 'ZONE_NOT_FOUND', message: 'Grid zone not found' } });
+      }
+      await connection.execute(
+        `INSERT INTO grid_telemetry (id, zone_id, load_mw, voltage_kv, frequency_hz)
+         VALUES (UUID(), ?, ?, ?, ?)`,
+        [zoneId, loadMw, voltageKv, frequencyHz]
+      );
+      await connection.execute(
+        `UPDATE grid_zones
+         SET load_mw = ?, voltage_kv = ?, frequency_hz = ?,
+             status = CASE
+               WHEN ? >= capacity_mw THEN 'Critical'
+               WHEN ? >= capacity_mw * 0.85 THEN 'Warning'
+               ELSE 'Normal'
+             END
+         WHERE id = ?`,
+        [loadMw, voltageKv, frequencyHz, loadMw, loadMw, zoneId]
+      );
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
     res.status(201).json({ zoneId, telemetryType: 'simulated' });
   } catch (error) {
     next(error);
