@@ -142,4 +142,25 @@ describe('PowerGrid application', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  test('bill creation rejects an invalid billing period before database access', async () => {
+    const token = jwt.sign(
+      { sub: 'admin-1', role: 'admin', email: 'admin@example.com' },
+      process.env.JWT_SECRET
+    );
+    const response = await request(app)
+      .post('/api/v1/bills')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        customerId: 'customer-1',
+        billingMonth: '2026-13',
+        units: 100,
+        rate: 2,
+        amount: 200,
+        dueDate: '2027-01-31'
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });

@@ -37,19 +37,40 @@ router.post('/', authorizeRoles('admin'), async (req, res, next) => {
     const { customerId, billingMonth, units, rate, amount, dueDate } = req.body;
     const numericError = finiteNumber(units, 'units') || finiteNumber(rate, 'rate', { allowZero: false }) ||
       finiteNumber(amount, 'amount');
+    const validBillingMonth = typeof billingMonth === 'string' &&
+      /^\d{4}-(0[1-9]|1[0-2])$/.test(billingMonth.trim());
     if (!customerId || typeof billingMonth !== 'string' || !billingMonth.trim() ||
-        !validDate(dueDate) || numericError) {
+        !validBillingMonth || !validDate(dueDate) || numericError) {
       return res.status(400).json({
-        error: { code: 'VALIDATION_ERROR', message: numericError || 'Customer, month, valid due date, and non-negative billing values are required' }
+        error: { code: 'VALIDATION_ERROR', message: numericError || 'Customer, YYYY-MM month, valid due date, and non-negative billing values are required' }
       });
     }
     const id = crypto.randomUUID();
-    await getPool().execute(
-      `INSERT INTO bills
-        (id, public_code, customer_id, billing_month, units, rate, amount, due_date, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending')`,
-      [id, `INV-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, customerId, billingMonth.trim(), units, rate, amount, dueDate]
-    );
+    const pool = getPool();
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [customers] = await connection.execute(
+        'SELECT id FROM customers WHERE id = ? AND status = ? LIMIT 1',
+        [customerId, 'Active']
+      );
+      if (!customers.length) {
+        await connection.rollback();
+        return res.status(404).json({ error: { code: 'CUSTOMER_NOT_FOUND', message: 'Active customer not found' } });
+      }
+      await connection.execute(
+        `INSERT INTO bills
+          (id, public_code, customer_id, billing_month, units, rate, amount, due_date, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending')`,
+        [id, `INV-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, customerId, billingMonth.trim(), units, rate, amount, dueDate]
+      );
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
     res.status(201).json({ billId: id });
   } catch (error) {
     next(error);
