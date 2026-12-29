@@ -10,6 +10,16 @@ router.use(authenticate);
 router.get('/', async (req, res, next) => {
   try {
     const pool = getPool();
+    const limitRaw = req.query.limit === undefined ? '50' : req.query.limit;
+    const offsetRaw = req.query.offset === undefined ? '0' : req.query.offset;
+    const limit = Number(limitRaw);
+    const offset = Number(offsetRaw);
+    if (!/^\d+$/.test(String(limitRaw)) || !Number.isInteger(limit) || limit < 1 || limit > 100 ||
+        !/^\d+$/.test(String(offsetRaw)) || !Number.isInteger(offset) || offset < 0) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'limit must be 1-100 and offset must be a non-negative integer' }
+      });
+    }
     let query = `SELECT r.id, r.meter_id, m.meter_number, c.public_code AS customer_code,
                         r.reading_kwh, r.reading_date, r.recorded_by, r.created_at
                  FROM meter_readings r
@@ -22,9 +32,9 @@ router.get('/', async (req, res, next) => {
     } else if (!['admin', 'officer'].includes(req.user.role)) {
       return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Insufficient role' } });
     }
-    query += ' ORDER BY r.reading_date DESC LIMIT 500';
-    const [readings] = await pool.execute(query, params);
-    res.json({ readings });
+    query += ' ORDER BY r.reading_date DESC LIMIT ? OFFSET ?';
+    const [readings] = await pool.execute(query, [...params, limit, offset]);
+    res.json({ readings, pagination: { limit, offset, returned: readings.length } });
   } catch (error) {
     next(error);
   }

@@ -142,4 +142,17 @@ describe('PowerGrid application', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  test('readings pagination rejects invalid limit values', async () => {
+    const token = jwt.sign(
+      { sub: 'admin-1', role: 'admin', email: 'admin@example.com' },
+      process.env.JWT_SECRET
+    );
+    const response = await request(app)
+      .get('/api/v1/readings?limit=101')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
