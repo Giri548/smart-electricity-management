@@ -2,6 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { getPool } = require('../database/pool');
 const { authenticate, authorizeRoles } = require('../middleware/auth');
+const { requiredString } = require('../validators');
 
 const router = express.Router();
 router.use(authenticate);
@@ -47,8 +48,17 @@ router.get('/:id', async (req, res, next) => {
 router.post('/', authorizeRoles('admin'), async (req, res, next) => {
   try {
     const { customerId, meterNumber } = req.body;
-    if (!customerId || typeof meterNumber !== 'string' || !meterNumber.trim()) {
-      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'customerId and meterNumber are required' } });
+    const meterError = requiredString(meterNumber, 'meterNumber', 32);
+    if (!customerId || meterError) {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: meterError || 'customerId is required' } });
+    }
+    const pool = getPool();
+    const [customers] = await pool.execute(
+      'SELECT id FROM customers WHERE id = ? AND status = ? LIMIT 1',
+      [customerId, 'Active']
+    );
+    if (!customers.length) {
+      return res.status(404).json({ error: { code: 'CUSTOMER_NOT_FOUND', message: 'Active customer not found' } });
     }
     const id = crypto.randomUUID();
     await getPool().execute(
