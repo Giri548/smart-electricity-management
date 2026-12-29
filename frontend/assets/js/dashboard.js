@@ -12,13 +12,27 @@ function pgInitSidebar() {
   const toggleBtn = document.getElementById('sidebarToggle');
 
   if (toggleBtn && sidebar && backdrop) {
-    toggleBtn.addEventListener('click', () => {
-      sidebar.classList.toggle('show');
-      backdrop.classList.toggle('show');
-    });
-    backdrop.addEventListener('click', () => {
+    const closeSidebar = () => {
       sidebar.classList.remove('show');
       backdrop.classList.remove('show');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    };
+    toggleBtn.addEventListener('click', () => {
+      const willOpen = !sidebar.classList.contains('show');
+      sidebar.classList.toggle('show');
+      backdrop.classList.toggle('show');
+      toggleBtn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        const firstLink = sidebar.querySelector('.pg-sidebar-link');
+        if (firstLink) firstLink.focus();
+      }
+    });
+    backdrop.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && sidebar.classList.contains('show')) {
+        closeSidebar();
+        toggleBtn.focus();
+      }
     });
   }
 
