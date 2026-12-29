@@ -10,6 +10,15 @@ function notFound(req, res) {
 function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
 
+  if (err instanceof SyntaxError && Object.prototype.hasOwnProperty.call(err, 'body')) {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_JSON',
+        message: 'The request body contains invalid JSON'
+      }
+    });
+  }
+
   const status = Number.isInteger(err.status) ? err.status : 500;
   const response = {
     error: {
