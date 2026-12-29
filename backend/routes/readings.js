@@ -38,6 +38,11 @@ router.post('/', authorizeRoles('admin', 'officer'), async (req, res, next) => {
       error: { code: 'VALIDATION_ERROR', message: numberError || 'meterId and a valid YYYY-MM-DD readingDate are required' }
     });
   }
+  if (readingDate > new Date().toISOString().slice(0, 10)) {
+    return res.status(400).json({
+      error: { code: 'VALIDATION_ERROR', message: 'Reading date cannot be in the future' }
+    });
+  }
 
   const connection = await getPool().getConnection();
   try {
@@ -48,9 +53,13 @@ router.post('/', authorizeRoles('admin', 'officer'), async (req, res, next) => {
       return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Active meter not found' } });
     }
     const [previous] = await connection.execute(
-      'SELECT reading_kwh FROM meter_readings WHERE meter_id = ? ORDER BY reading_date DESC LIMIT 1 FOR UPDATE',
+      'SELECT reading_kwh, reading_date FROM meter_readings WHERE meter_id = ? ORDER BY reading_date DESC LIMIT 1 FOR UPDATE',
       [meterId]
     );
+    if (previous.length && String(readingDate) < previous[0].reading_date.toISOString().slice(0, 10)) {
+      await connection.rollback();
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Reading date cannot be earlier than the latest reading' } });
+    }
     if (previous.length && Number(readingKwh) < Number(previous[0].reading_kwh)) {
       await connection.rollback();
       return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Reading cannot be lower than the previous reading' } });
