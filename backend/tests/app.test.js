@@ -142,4 +142,18 @@ describe('PowerGrid application', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  test('outage validation rejects invalid affected counts before database access', async () => {
+    const token = jwt.sign(
+      { sub: 'customer-1', role: 'customer', email: 'customer@example.com' },
+      process.env.JWT_SECRET
+    );
+    const response = await request(app)
+      .post('/api/v1/outages')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ area: 'North Zone', reason: 'Transformer failure', affectedCount: -1 });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });

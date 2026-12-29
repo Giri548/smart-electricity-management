@@ -32,17 +32,38 @@ router.post('/', authorizeRoles('customer', 'admin', 'officer'), async (req, res
   try {
     const area = String(req.body.area || '').trim();
     const reason = String(req.body.reason || '').trim();
+    const zoneId = req.body.zoneId === undefined || req.body.zoneId === null
+      ? null
+      : String(req.body.zoneId).trim();
     const affectedCount = req.body.affectedCount === undefined ? 0 : Number(req.body.affectedCount);
     if (!area || !reason || area.length > 80 || reason.length > 255 ||
         finiteNumber(affectedCount, 'affectedCount') || !Number.isInteger(affectedCount)) {
       return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Valid area, reason, and non-negative integer affectedCount are required' } });
     }
     const id = crypto.randomUUID();
-    await getPool().execute(
-      `INSERT INTO outages (id, public_code, area, affected_count, reason, eta, status, reported_by)
-       VALUES (?, ?, ?, ?, ?, 'Pending Assessment', 'Reported', ?)`,
-      [id, `OUT-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, area, affectedCount, reason, req.user.sub]
-    );
+    const pool = getPool();
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      if (zoneId) {
+        const [zones] = await connection.execute('SELECT id FROM grid_zones WHERE id = ? LIMIT 1', [zoneId]);
+        if (!zones.length) {
+          await connection.rollback();
+          return res.status(404).json({ error: { code: 'ZONE_NOT_FOUND', message: 'Grid zone not found' } });
+        }
+      }
+      await connection.execute(
+        `INSERT INTO outages (id, public_code, zone_id, area, affected_count, reason, eta, status, reported_by)
+         VALUES (?, ?, ?, ?, ?, ?, 'Pending Assessment', 'Reported', ?)`,
+        [id, `OUT-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, zoneId, area, affectedCount, reason, req.user.sub]
+      );
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
     res.status(201).json({ outageId: id, status: 'Reported' });
   } catch (error) {
     next(error);
