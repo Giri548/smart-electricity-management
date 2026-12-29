@@ -3,6 +3,7 @@ const path = require('path');
 
 const frontendRoot = path.resolve(__dirname, '../../frontend');
 const landingPage = fs.readFileSync(path.join(frontendRoot, 'index.html'), 'utf8');
+const authPage = fs.readFileSync(path.join(frontendRoot, 'auth.html'), 'utf8');
 const authScript = fs.readFileSync(path.join(frontendRoot, 'assets/js/auth.js'), 'utf8');
 const sharedDashboardScript = fs.readFileSync(path.join(frontendRoot, 'assets/js/dashboard.js'), 'utf8');
 const htmlFiles = ['index.html', 'auth.html', 'customer-dashboard.html', 'admin-dashboard.html']
@@ -36,5 +37,12 @@ describe('complete frontend integration audit', () => {
     expect(fs.existsSync(path.join(frontendRoot, 'assets/js/data.js'))).toBe(false);
     expect(htmlFiles.join('\n')).not.toContain('assets/js/data.js');
     expect(sharedDashboardScript).not.toMatch(/\b(pgGet|PG_KEYS|pgDownloadInvoice)\b/);
+  });
+
+  test('authentication tabs expose accessible tab and tabpanel semantics', () => {
+    expect(authPage).toContain('role="tablist"');
+    expect(authPage).toContain('aria-selected="true"');
+    expect(authPage).toContain('role="tabpanel"');
+    expect(authScript).toContain("event.key === 'ArrowRight'");
   });
 });

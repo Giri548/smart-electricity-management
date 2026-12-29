@@ -36,11 +36,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mode === 'register') {
       tabRegister.classList.add('active');
       tabLogin.classList.remove('active');
+      tabRegister.setAttribute('aria-selected', 'true');
+      tabRegister.setAttribute('tabindex', '0');
+      tabLogin.setAttribute('aria-selected', 'false');
+      tabLogin.setAttribute('tabindex', '-1');
       registerForm.classList.remove('d-none');
       loginForm.classList.add('d-none');
     } else {
       tabLogin.classList.add('active');
       tabRegister.classList.remove('active');
+      tabLogin.setAttribute('aria-selected', 'true');
+      tabLogin.setAttribute('tabindex', '0');
+      tabRegister.setAttribute('aria-selected', 'false');
+      tabRegister.setAttribute('tabindex', '-1');
       loginForm.classList.remove('d-none');
       registerForm.classList.add('d-none');
     }
@@ -48,6 +56,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   tabLogin.addEventListener('click', () => switchTab('login'));
   tabRegister.addEventListener('click', () => switchTab('register'));
+  [tabLogin, tabRegister].forEach((tab, index, tabs) => {
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const nextIndex = event.key === 'Home' ? 0 :
+        event.key === 'End' ? tabs.length - 1 :
+        (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[nextIndex].focus();
+      switchTab(nextIndex === 0 ? 'login' : 'register');
+    });
+  });
 
   // URL parameter support
   const params = new URLSearchParams(window.location.search);
