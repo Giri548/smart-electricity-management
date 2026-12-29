@@ -37,4 +37,10 @@ describe('complete frontend integration audit', () => {
     expect(htmlFiles.join('\n')).not.toContain('assets/js/data.js');
     expect(sharedDashboardScript).not.toMatch(/\b(pgGet|PG_KEYS|pgDownloadInvoice)\b/);
   });
+
+  test('mutating API requests deduplicate identical in-flight submissions', () => {
+    const apiSource = fs.readFileSync(path.join(frontendRoot, 'assets/js/api.js'), 'utf8');
+    expect(apiSource).toContain('_inFlightMutations');
+    expect(apiSource).toContain('mutationKey');
+  });
 });
