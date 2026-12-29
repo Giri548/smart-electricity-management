@@ -117,11 +117,24 @@ const PG_API = {
     const activeToken = this.getToken();
     if (activeToken) headers.Authorization = `Bearer ${activeToken}`;
 
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutId = controller
+      ? window.setTimeout(() => controller.abort(), 15000)
+      : null;
     let response;
     try {
-      response = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
-    } catch {
+      response = await fetch(`${this.baseUrl}${path}`, {
+        ...options,
+        headers,
+        ...(controller ? { signal: options.signal || controller.signal } : {})
+      });
+    } catch (error) {
+      if (error && error.name === 'AbortError') {
+        throw new Error('The PowerGrid server took too long to respond. Please try again.');
+      }
       throw new Error('Unable to reach the PowerGrid server.');
+    } finally {
+      if (timeoutId !== null && typeof clearTimeout === 'function') clearTimeout(timeoutId);
     }
 
     const body = await response.json().catch(() => ({}));
