@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { getPool } = require('../database/pool');
 const { authenticate, authorizeRoles } = require('../middleware/auth');
 const { userOwnsCustomer } = require('../models/ownership');
+const { requiredString, validEmail, finiteNumber } = require('../validators');
 
 const router = express.Router();
 
@@ -77,8 +78,34 @@ router.put('/:id', authorizeRoles('admin'), async (req, res, next) => {
       return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'No supported fields supplied' } });
     }
 
+    for (const field of fields) {
+      let error = null;
+      if (field === 'name') error = requiredString(req.body.name, 'name', 120);
+      if (field === 'email') {
+        error = validEmail(req.body.email)
+          ? (String(req.body.email).trim().length > 255 ? 'email must be at most 255 characters' : null)
+          : 'email must be a valid email address';
+      }
+      if (field === 'phone') error = requiredString(req.body.phone, 'phone', 32);
+      if (field === 'address') error = requiredString(req.body.address, 'address', 255);
+      if (field === 'area') error = requiredString(req.body.area, 'area', 80);
+      if (field === 'customer_type') error = requiredString(req.body.customer_type, 'customer_type', 32);
+      if (field === 'status' && !['Active', 'Inactive'].includes(req.body.status)) {
+        error = 'status must be Active or Inactive';
+      }
+      if (field === 'monthly_units') error = finiteNumber(req.body.monthly_units, 'monthly_units');
+      if (error) {
+        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: error } });
+      }
+    }
+
     const setClause = fields.map(field => `${field} = ?`).join(', ');
-    const values = fields.map(field => req.body[field]);
+    const values = fields.map(field => {
+      if (field === 'email') return String(req.body[field]).trim().toLowerCase();
+      if (field === 'monthly_units') return Number(req.body[field]);
+      if (typeof req.body[field] === 'string') return req.body[field].trim();
+      return req.body[field];
+    });
     const [result] = await getPool().execute(`UPDATE customers SET ${setClause} WHERE id = ?`, [...values, req.params.id]);
     if (!result.affectedRows) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Customer not found' } });
     res.json({ customerId: req.params.id, updated: fields });

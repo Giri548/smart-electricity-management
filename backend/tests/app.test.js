@@ -142,4 +142,18 @@ describe('PowerGrid application', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  test('customer update rejects invalid fields before database access', async () => {
+    const token = jwt.sign(
+      { sub: 'admin-1', role: 'admin', email: 'admin@example.com' },
+      process.env.JWT_SECRET
+    );
+    const response = await request(app)
+      .put('/api/v1/customers/customer-1')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ email: 'not-an-email', monthly_units: -1, status: 'Unknown' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
