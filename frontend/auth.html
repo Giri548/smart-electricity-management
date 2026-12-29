@@ -36,19 +36,19 @@
       <!-- Right Form Panel -->
       <div class="col-lg-7 p-4 p-md-5 bg-white">
         <!-- Mode Toggle -->
-        <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4" role="tablist">
+        <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4" role="tablist" aria-label="Authentication mode">
           <li class="nav-item">
-            <button class="nav-link active fw-semibold rounded-2" id="tabLogin" type="button">Sign In</button>
+            <button class="nav-link active fw-semibold rounded-2" id="tabLogin" type="button" role="tab" aria-selected="true" aria-controls="loginForm">Sign In</button>
           </li>
           <li class="nav-item">
-            <button class="nav-link fw-semibold rounded-2" id="tabRegister" type="button">New Customer Register</button>
+            <button class="nav-link fw-semibold rounded-2" id="tabRegister" type="button" role="tab" aria-selected="false" aria-controls="registerForm" tabindex="-1">New Customer Register</button>
           </li>
         </ul>
 
-        <div id="authAlert" class="alert d-none py-2 small"></div>
+        <div id="authAlert" class="alert d-none py-2 small" role="alert" aria-live="polite"></div>
 
         <!-- Login Form -->
-        <form id="loginForm" novalidate>
+        <form id="loginForm" novalidate role="tabpanel" aria-labelledby="tabLogin">
           <label class="form-label fw-semibold small text-muted mb-2">Select Login Role</label>
           <div class="btn-group w-100 role-pill-group mb-3" role="group">
             <input type="radio" class="btn-check" name="loginRole" id="roleCustomer" value="customer" checked />
@@ -93,7 +93,7 @@
         </form>
 
         <!-- Registration Form -->
-        <form id="registerForm" class="d-none" novalidate>
+        <form id="registerForm" class="d-none" novalidate role="tabpanel" aria-labelledby="tabRegister">
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label fw-medium">Full Name</label>
