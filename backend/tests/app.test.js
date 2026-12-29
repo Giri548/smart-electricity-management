@@ -42,9 +42,18 @@ describe('PowerGrid application', () => {
 
   test('unknown API route returns JSON 404', async () => {
     const response = await request(app).get('/api/v1/missing');
-
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+
+  test('malformed JSON returns a clear 400 response', async () => {
+    const response = await request(app)
+      .post('/api/v1/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email":');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('INVALID_JSON');
   });
 
   test('auth login validates required fields before database access', async () => {
