@@ -1,4 +1,5 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
@@ -8,6 +9,19 @@ const { getPool } = require('../database/pool');
 const { authenticate } = require('../middleware/auth');
 
 const router = express.Router();
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: {
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Too many unsuccessful login attempts. Please wait before trying again.'
+    }
+  }
+});
 
 function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
@@ -85,7 +99,7 @@ router.post('/register', async (req, res, next) => {
   }
 });
 
-router.post('/login', async (req, res, next) => {
+router.post('/login', loginLimiter, async (req, res, next) => {
   try {
     if (!env.jwtSecret) throw Object.assign(new Error('Authentication is not configured'), { status: 500, code: 'SERVER_CONFIGURATION' });
 

@@ -6,6 +6,8 @@ Base URL: `http://localhost:3000/api/v1`
 
 Send authenticated requests with `Authorization: Bearer <token>`. Every request checks that the account still exists and is active; deactivated accounts are rejected, and authorization uses the account's current database role.
 
+`POST /auth/login` permits up to 10 unsuccessful requests per client IP in a 15-minute window. Successful logins do not count. Further attempts receive `429 RATE_LIMITED`.
+
 ### Health
 
 `GET /health`
