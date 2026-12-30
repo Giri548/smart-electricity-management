@@ -10,7 +10,15 @@
   <link href="assets/css/styles.css" rel="stylesheet" />
 </head>
 <body>
-  <div class="dashboard-shell">
+  <div id="dashboardAuthGate" class="container min-vh-100 d-flex align-items-center justify-content-center py-4" role="status" aria-live="polite">
+    <div class="pg-card p-4 text-center">
+      <div class="spinner-border spinner-border-sm text-primary mb-3" aria-hidden="true"></div>
+      <p id="dashboardAuthMessage" class="mb-3">Verifying your session...</p>
+      <button id="dashboardAuthRetry" type="button" class="btn btn-outline-primary d-none">Retry</button>
+      <a id="dashboardAuthSignIn" class="btn btn-link d-none" href="auth.html?mode=login">Sign in</a>
+    </div>
+  </div>
+  <div id="dashboardShell" class="dashboard-shell d-none">
     <!-- Sidebar -->
     <aside class="pg-sidebar" id="pgSidebar">
       <div class="pg-sidebar-header">
@@ -27,7 +35,13 @@
           <i class="bi bi-speedometer2"></i> Dashboard
         </button>
         <button class="pg-sidebar-link" data-view-target="viewMonitoring" data-title="Electricity Monitoring">
-          <i class="bi bi-broadcast-pin"></i> Grid Monitoring
+          <i class="bi bi-broadcast-pin"></i> Grid Zones
+        </button>
+        <button class="pg-sidebar-link" data-view-target="viewMeters" data-title="Meter Management">
+          <i class="bi bi-speedometer"></i> Meters
+        </button>
+        <button class="pg-sidebar-link" data-view-target="viewRecords" data-title="Readings & Consumption">
+          <i class="bi bi-lightning"></i> Energy Records
         </button>
         <button class="pg-sidebar-link" data-view-target="viewBilling" data-title="Billing Management">
           <i class="bi bi-receipt-cutoff"></i> Billing Management
@@ -39,6 +53,9 @@
         <div class="sidebar-section-label mt-3">Management</div>
         <button class="pg-sidebar-link" data-view-target="viewCustomers" data-title="Customer Management">
           <i class="bi bi-people"></i> Customers
+        </button>
+        <button class="pg-sidebar-link" data-view-target="viewWorkforce" data-title="Staff & Assignments">
+          <i class="bi bi-person-badge"></i> Staff & Assignments
         </button>
         <button class="pg-sidebar-link" data-view-target="viewReports" data-title="Reports & Analytics">
           <i class="bi bi-graph-up-arrow"></i> Reports & Analytics
@@ -52,8 +69,8 @@
         <div class="d-flex align-items-center gap-2 mb-3">
           <div class="rounded-circle bg-info d-flex align-items-center justify-content-center text-white fw-bold" style="width:38px;height:38px" id="adminAvatar">PN</div>
           <div class="overflow-hidden">
-            <div class="text-white fw-semibold small text-truncate" id="adminNameDisplay">Priya Nair</div>
-            <div class="text-white-50" style="font-size:0.74rem" id="adminIdDisplay">System Admin</div>
+            <div class="text-white fw-semibold small text-truncate" id="adminNameDisplay">—</div>
+            <div class="text-white-50" style="font-size:0.74rem" id="adminIdDisplay">—</div>
           </div>
         </div>
         <button class="btn btn-outline-light btn-sm w-100" id="logoutBtn">
@@ -70,17 +87,21 @@
           <button class="btn btn-light d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
           <div>
             <h5 class="mb-0 fw-bold text-navy" id="topbarPageTitle">Admin Dashboard</h5>
-            <div class="small text-muted">Smart Grid Control & Utility Operations</div>
+            <div class="small text-muted">Utility Operations</div>
           </div>
         </div>
         <div class="d-flex align-items-center gap-2">
-          <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 d-none d-md-inline-flex align-items-center gap-2">
-            <span class="live-dot"></span> Live Feed: <span id="topbarLiveMW">293.5 MW</span>
+          <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-2 d-none d-md-inline-flex">
+            Grid telemetry is simulated
           </span>
         </div>
       </header>
 
       <main class="pg-content">
+        <div id="adminDataNotice" class="alert alert-info d-flex justify-content-between align-items-center gap-3" role="status" aria-live="polite">
+          <span id="adminDataMessage">Loading operational data...</span>
+          <button id="adminDataRetry" type="button" class="btn btn-sm btn-outline-primary d-none">Retry</button>
+        </div>
         <!-- 1. ADMIN OVERVIEW -->
         <section id="viewAdminOverview" class="dashboard-view active">
           <div class="row g-3 mb-4">
@@ -88,8 +109,8 @@
               <div class="kpi-card d-flex justify-content-between align-items-start">
                 <div>
                   <div class="kpi-label mb-1">Registered Customers</div>
-                  <div class="kpi-value" id="kpiTotalCustomers">8</div>
-                  <div class="small text-success mt-1" id="kpiConnBreakdown">7 Active • 1 Inactive</div>
+                  <div class="kpi-value" id="kpiTotalCustomers">—</div>
+                  <div class="small text-muted mt-1" id="kpiConnBreakdown">Customer records</div>
                 </div>
                 <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-people"></i></div>
               </div>
@@ -97,9 +118,9 @@
             <div class="col-sm-6 col-xl-3">
               <div class="kpi-card d-flex justify-content-between align-items-start">
                 <div>
-                  <div class="kpi-label mb-1">Total Consumption</div>
-                  <div class="kpi-value" id="kpiTotalUnits">8,634 kWh</div>
-                  <div class="small text-info mt-1"><i class="bi bi-arrow-up-right"></i> +6.4% this month</div>
+                  <div class="kpi-label mb-1">Recorded Consumption</div>
+                  <div class="kpi-value" id="kpiTotalUnits">—</div>
+                  <div class="small text-muted mt-1">From returned consumption records</div>
                 </div>
                 <div class="kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-lightning-charge"></i></div>
               </div>
@@ -107,9 +128,9 @@
             <div class="col-sm-6 col-xl-3">
               <div class="kpi-card d-flex justify-content-between align-items-start">
                 <div>
-                  <div class="kpi-label mb-1">Total Revenue</div>
-                  <div class="kpi-value" id="kpiTotalRevenue">$1,566.48</div>
-                  <div class="small text-success mt-1"><i class="bi bi-check-circle"></i> Dec billing cycle</div>
+                  <div class="kpi-label mb-1">Total Billed</div>
+                  <div class="kpi-value" id="kpiTotalRevenue">—</div>
+                  <div class="small text-muted mt-1">Bill amounts; not payment transfers</div>
                 </div>
                 <div class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-currency-dollar"></i></div>
               </div>
@@ -118,8 +139,8 @@
               <div class="kpi-card d-flex justify-content-between align-items-start">
                 <div>
                   <div class="kpi-label mb-1">Active Outages</div>
-                  <div class="kpi-value text-danger" id="kpiActiveOutages">2</div>
-                  <div class="small text-muted mt-1">Dispatch crews active</div>
+                  <div class="kpi-value text-danger" id="kpiActiveOutages">—</div>
+                  <div class="small text-muted mt-1">Unresolved outage records</div>
                 </div>
                 <div class="kpi-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle"></i></div>
               </div>
@@ -129,50 +150,171 @@
           <div class="row g-3 mb-4">
             <div class="col-lg-8">
               <div class="pg-card p-4 h-100">
-                <h6 class="fw-bold text-navy mb-0">Monthly Electricity Consumption Analytics</h6>
-                <small class="text-muted d-block mb-3">City-wide demand in MWh</small>
-                <div style="height:270px"><canvas id="adminMonthlyChart"></canvas></div>
+                <h6 class="fw-bold text-navy mb-0">Recorded Electricity Consumption</h6>
+                <small class="text-muted d-block mb-3">Grouped by month from consumption records (kWh)</small>
+                <div style="height:270px">
+                  <canvas id="adminMonthlyChart" class="d-none" aria-label="Monthly electricity consumption"></canvas>
+                  <div id="adminMonthlyChartEmpty" class="h-100 d-flex align-items-center justify-content-center text-muted text-center">No consumption records are available.</div>
+                </div>
               </div>
             </div>
             <div class="col-lg-4">
               <div class="pg-card p-4 h-100">
-                <h6 class="fw-bold text-navy mb-0">Area-Wise Usage</h6>
-                <small class="text-muted d-block mb-3">Current load distribution (MW)</small>
-                <div style="height:250px"><canvas id="adminAreaChart"></canvas></div>
+                <h6 class="fw-bold text-navy mb-0">Grid Zone Load</h6>
+                <small class="text-muted d-block mb-3">Backend telemetry records (simulated, not hardware)</small>
+                <div style="height:250px">
+                  <canvas id="adminAreaChart" class="d-none" aria-label="Simulated grid zone load"></canvas>
+                  <div id="adminAreaChartEmpty" class="h-100 d-flex align-items-center justify-content-center text-muted text-center">No grid zone telemetry is available.</div>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="pg-card p-4">
             <h6 class="fw-bold text-navy mb-3">Recent Customer & Grid Activities</h6>
-            <div id="adminActivityFeed" class="d-flex flex-column gap-2"></div>
+            <div id="adminActivityFeed" class="d-flex flex-column gap-2">
+              <div class="text-muted text-center py-3">Loading activity history...</div>
+            </div>
           </div>
         </section>
 
         <!-- 2. ELECTRICITY MONITORING -->
         <section id="viewMonitoring" class="dashboard-view">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold text-navy mb-0">Grid Zones</h5>
+              <small class="text-muted">Telemetry is simulated in the backend; it is not a physical hardware feed.</small>
+            </div>
+            <div class="small text-muted" id="gridAnalyticsSummary">Loading grid analytics...</div>
+          </div>
           <div class="row g-3 mb-4" id="monitoringZoneCards"></div>
           <div class="pg-card p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
-                <h6 class="fw-bold text-navy mb-0">Simulated Live Grid Load (MW)</h6>
-                <small class="text-muted">Auto-updates every 3 seconds</small>
+                <h6 class="fw-bold text-navy mb-0">Recorded Zone Telemetry (Simulated)</h6>
+                <small class="text-muted">Stored backend values; no automatic or hardware feed</small>
               </div>
-              <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
-                <span class="live-dot me-1"></span> Telemetry Streaming
-              </span>
+              <select class="form-select w-auto" id="telemetryZoneSelect" aria-label="Select zone telemetry"></select>
             </div>
-            <div style="height:280px"><canvas id="liveMonitoringChart"></canvas></div>
+            <div style="height:280px">
+              <canvas id="liveMonitoringChart" class="d-none" aria-label="Historical simulated grid telemetry"></canvas>
+              <div id="liveMonitoringChartEmpty" class="h-100 d-flex align-items-center justify-content-center text-muted text-center">No telemetry records are available.</div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+              <small id="gridTelemetryMessage" class="text-muted" role="status"></small>
+              <button id="gridTelemetryRetry" type="button" class="btn btn-sm btn-outline-primary d-none">Retry</button>
+            </div>
           </div>
         </section>
 
-        <!-- 3. BILLING MANAGEMENT -->
+        <!-- METER MANAGEMENT -->
+        <section id="viewMeters" class="dashboard-view">
+          <div class="pg-card p-4 mb-4" id="meterCreateCard">
+            <h5 class="fw-bold text-navy mb-1">Add Meter</h5>
+            <p class="text-muted small mb-3">Meter records are stored in the backend. No hardware connection is established here.</p>
+            <form id="meterForm" class="row g-3 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label fw-medium" for="meterCustomerSelect">Customer</label>
+                <select class="form-select" id="meterCustomerSelect" required></select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label fw-medium" for="meterNumberInput">Meter Number</label>
+                <input type="text" class="form-control" id="meterNumberInput" maxlength="80" required />
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-pg-primary w-100">Add Meter</button>
+              </div>
+              <div id="meterFormMessage" class="col-12 small" role="status"></div>
+            </form>
+          </div>
+          <div class="pg-card p-4">
+            <h5 class="fw-bold text-navy mb-3">Meter Directory</h5>
+            <div class="table-responsive">
+              <table class="table pg-table mb-0">
+                <thead><tr><th>Meter</th><th>Customer</th><th>Installed</th><th>Status</th><th>Management</th></tr></thead>
+                <tbody id="adminMetersBody"><tr><td colspan="5" class="text-center text-muted py-4">Loading meters...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- METER READINGS AND CONSUMPTION -->
+        <section id="viewRecords" class="dashboard-view">
+          <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+              <div class="pg-card p-4 h-100">
+                <h5 class="fw-bold text-navy mb-1">Record Meter Reading</h5>
+                <p class="text-muted small mb-3">This stores a meter reading; it does not imply remote hardware collection.</p>
+                <form id="readingForm">
+                  <div class="mb-3"><label class="form-label" for="readingMeterSelect">Active Meter</label><select class="form-select" id="readingMeterSelect" required></select></div>
+                  <div class="mb-3"><label class="form-label" for="readingValueInput">Reading (kWh)</label><input type="number" min="0" step="0.01" class="form-control" id="readingValueInput" required /></div>
+                  <div class="mb-3"><label class="form-label" for="readingDateInput">Reading Date</label><input type="date" class="form-control" id="readingDateInput" required /></div>
+                  <div id="readingFormMessage" class="small mb-2" role="status"></div>
+                  <button type="submit" class="btn btn-pg-primary">Save Reading</button>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="pg-card p-4 h-100">
+                <h5 class="fw-bold text-navy mb-1">Record Consumption Period</h5>
+                <p class="text-muted small mb-3">Enter an actual recorded period; values are not generated from meter readings automatically.</p>
+                <form id="consumptionForm">
+                  <div class="mb-3"><label class="form-label" for="consumptionCustomerSelect">Customer</label><select class="form-select" id="consumptionCustomerSelect" required></select></div>
+                  <div class="mb-3"><label class="form-label" for="consumptionMeterSelect">Meter</label><select class="form-select" id="consumptionMeterSelect" required></select></div>
+                  <div class="row">
+                    <div class="col-sm-6 mb-3"><label class="form-label" for="consumptionStartInput">Period Start</label><input type="date" class="form-control" id="consumptionStartInput" required /></div>
+                    <div class="col-sm-6 mb-3"><label class="form-label" for="consumptionEndInput">Period End</label><input type="date" class="form-control" id="consumptionEndInput" required /></div>
+                  </div>
+                  <div class="mb-3"><label class="form-label" for="consumptionUnitsInput">Units (kWh)</label><input type="number" min="0" step="0.01" class="form-control" id="consumptionUnitsInput" required /></div>
+                  <div id="consumptionFormMessage" class="small mb-2" role="status"></div>
+                  <button type="submit" class="btn btn-pg-primary">Save Consumption</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="row g-4">
+            <div class="col-xl-6">
+              <div class="pg-card p-4">
+                <h5 class="fw-bold text-navy mb-3">Meter Readings</h5>
+                <div class="table-responsive"><table class="table pg-table mb-0">
+                  <thead><tr><th>Date</th><th>Meter</th><th>Customer</th><th>Reading (kWh)</th></tr></thead>
+                  <tbody id="adminReadingsBody"><tr><td colspan="4" class="text-center text-muted py-4">Loading readings...</td></tr></tbody>
+                </table></div>
+              </div>
+            </div>
+            <div class="col-xl-6">
+              <div class="pg-card p-4">
+                <h5 class="fw-bold text-navy mb-3">Electricity Consumption</h5>
+                <div class="table-responsive"><table class="table pg-table mb-0">
+                  <thead><tr><th>Period</th><th>Customer</th><th>Meter</th><th>Units (kWh)</th></tr></thead>
+                  <tbody id="adminConsumptionBody"><tr><td colspan="4" class="text-center text-muted py-4">Loading consumption...</td></tr></tbody>
+                </table></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BILLING MANAGEMENT -->
         <section id="viewBilling" class="dashboard-view">
+          <div class="pg-card p-4 mb-4" id="billCreateCard">
+            <h5 class="fw-bold text-navy mb-1">Create Bill</h5>
+            <p class="text-muted small mb-3">Creating a bill records billing values only. It does not collect payment.</p>
+            <form id="billForm" class="row g-3 align-items-end">
+              <div class="col-md-3"><label class="form-label" for="billCustomerSelect">Customer</label><select class="form-select" id="billCustomerSelect" required></select></div>
+              <div class="col-md-2"><label class="form-label" for="billMonthInput">Billing Month</label><input type="text" class="form-control" id="billMonthInput" placeholder="e.g. 2026-12" required /></div>
+              <div class="col-md-2"><label class="form-label" for="billUnitsInput">Units (kWh)</label><input type="number" min="0" step="0.01" class="form-control" id="billUnitsInput" required /></div>
+              <div class="col-md-2"><label class="form-label" for="billRateInput">Rate</label><input type="number" min="0.01" step="0.01" class="form-control" id="billRateInput" required /></div>
+              <div class="col-md-2"><label class="form-label" for="billAmountInput">Amount</label><input type="number" min="0" step="0.01" class="form-control" id="billAmountInput" required /></div>
+              <div class="col-md-3"><label class="form-label" for="billDueDateInput">Due Date</label><input type="date" class="form-control" id="billDueDateInput" required /></div>
+              <div class="col-md-3"><div id="billFormMessage" class="small" role="status"></div></div>
+              <div class="col-md-3"><button type="submit" class="btn btn-pg-primary w-100">Create Bill</button></div>
+            </form>
+          </div>
           <div class="pg-card p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
               <div>
                 <h5 class="fw-bold text-navy mb-0">Billing & Invoice Management</h5>
-                <small class="text-muted">Track customer payments and generate downloadable invoices</small>
+                <small class="text-muted">Bill statuses are administrative records, not payment processing.</small>
               </div>
               <select class="form-select w-auto" id="billStatusFilter">
                 <option value="All">All Statuses</option>
@@ -195,9 +337,19 @@
                     <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody id="adminBillsBody"></tbody>
+                <tbody id="adminBillsBody"><tr><td colspan="8" class="text-center text-muted py-4">Loading bills...</td></tr></tbody>
               </table>
             </div>
+          </div>
+          <div class="pg-card p-4 mt-4">
+            <div class="mb-3">
+              <h5 class="fw-bold text-navy mb-0">Payment Status Records</h5>
+              <small class="text-muted">Changing a status records state only; no money is transferred.</small>
+            </div>
+            <div class="table-responsive"><table class="table pg-table mb-0">
+              <thead><tr><th>Record</th><th>Invoice</th><th>Customer</th><th>Status</th><th>Recorded At</th><th>Update Status</th></tr></thead>
+              <tbody id="adminPaymentsBody"><tr><td colspan="6" class="text-center text-muted py-4">Loading payment records...</td></tr></tbody>
+            </table></div>
           </div>
         </section>
 
@@ -210,28 +362,20 @@
                 <p class="text-muted small mb-3">Create a field dispatch ticket</p>
                 <form id="adminOutageForm">
                   <div class="mb-3">
-                    <label class="form-label fw-medium">Area</label>
-                    <select class="form-select" id="admOutageArea">
-                      <option>North Zone</option>
-                      <option>Central Hub</option>
-                      <option>East Sector</option>
-                      <option>West Industrial</option>
-                      <option>South District</option>
-                    </select>
+                    <label class="form-label fw-medium" for="admOutageArea">Area</label>
+                    <input type="text" class="form-control" id="admOutageArea" maxlength="80" required />
                   </div>
                   <div class="mb-3">
-                    <label class="form-label fw-medium">Affected Homes</label>
-                    <input type="number" class="form-control" id="admOutageAffected" value="120" min="1" required />
+                    <label class="form-label fw-medium" for="admOutageAffected">Affected Count</label>
+                    <input type="number" class="form-control" id="admOutageAffected" min="0" step="1" required />
                   </div>
                   <div class="mb-3">
-                    <label class="form-label fw-medium">Reason / Fault</label>
-                    <textarea class="form-control" id="admOutageReason" rows="2" required placeholder="Feeder trip, transformer fault..."></textarea>
+                    <label class="form-label fw-medium" for="admOutageReason">Reason / Fault</label>
+                    <textarea class="form-control" id="admOutageReason" rows="2" maxlength="255" required></textarea>
                   </div>
-                  <div class="mb-3">
-                    <label class="form-label fw-medium">Estimated Restoration</label>
-                    <input type="text" class="form-control" id="admOutageEta" placeholder="e.g. 2026-12-28 16:00" required />
-                  </div>
-                  <button type="submit" class="btn btn-pg-primary w-100">Create Outage Ticket</button>
+                  <small class="text-muted d-block mb-3">The API assigns “Pending Assessment”; estimated restoration is not supported.</small>
+                  <div id="adminOutageFormMessage" class="small mb-2" role="status"></div>
+                  <button type="submit" class="btn btn-pg-primary w-100">Report Outage</button>
                 </form>
               </div>
             </div>
@@ -251,7 +395,7 @@
                         <th>Update</th>
                       </tr>
                     </thead>
-                    <tbody id="adminOutagesBody"></tbody>
+                    <tbody id="adminOutagesBody"><tr><td colspan="7" class="text-center text-muted py-4">Loading outages...</td></tr></tbody>
                   </table>
                 </div>
               </div>
@@ -265,7 +409,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
               <div>
                 <h5 class="fw-bold text-navy mb-0">Customer Directory</h5>
-                <small class="text-muted">Manage smart meter connections and accounts</small>
+                <small class="text-muted">Manage customer profiles. Adding a profile does not create login credentials.</small>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <input type="text" class="form-control" id="custSearchInput" placeholder="Search name, meter, email..." style="max-width:240px" />
@@ -296,18 +440,70 @@
                     <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody id="adminCustomersBody"></tbody>
+                <tbody id="adminCustomersBody"><tr><td colspan="8" class="text-center text-muted py-4">Loading customers...</td></tr></tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- 6. REPORTS & ANALYTICS -->
+        <!-- STAFF AND OUTAGE ASSIGNMENTS -->
+        <section id="viewWorkforce" class="dashboard-view">
+          <div class="row g-4 mb-4">
+            <div class="col-lg-5" id="staffCreateCard">
+              <div class="pg-card p-4 h-100">
+                <h5 class="fw-bold text-navy mb-1">Create Staff Account</h5>
+                <p class="text-muted small mb-3">Staff passwords are sent only to the API for hashing; they are not displayed or stored here.</p>
+                <form id="staffForm">
+                  <div class="mb-3"><label class="form-label" for="staffNameInput">Name</label><input type="text" class="form-control" id="staffNameInput" maxlength="120" required /></div>
+                  <div class="mb-3"><label class="form-label" for="staffEmailInput">Email</label><input type="email" class="form-control" id="staffEmailInput" required /></div>
+                  <div class="mb-3"><label class="form-label" for="staffRoleSelect">Role</label><select class="form-select" id="staffRoleSelect"><option value="officer">Electricity Officer</option><option value="admin">Admin</option></select></div>
+                  <div class="mb-3"><label class="form-label" for="staffDepartmentInput">Department</label><input type="text" class="form-control" id="staffDepartmentInput" maxlength="80" /></div>
+                  <div class="mb-3"><label class="form-label" for="staffPasswordInput">Initial Password (12+ characters)</label><input type="password" class="form-control" id="staffPasswordInput" minlength="12" autocomplete="new-password" required /></div>
+                  <div id="staffFormMessage" class="small mb-2" role="status"></div>
+                  <button type="submit" class="btn btn-pg-primary">Create Staff Account</button>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="pg-card p-4 h-100">
+                <h5 class="fw-bold text-navy mb-3">Staff Directory</h5>
+                <div class="table-responsive"><table class="table pg-table mb-0">
+                  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Action</th></tr></thead>
+                  <tbody id="adminStaffBody"><tr><td colspan="5" class="text-center text-muted py-4">Loading staff...</td></tr></tbody>
+                </table></div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-4">
+            <div class="col-lg-4" id="assignmentCreateCard">
+              <div class="pg-card p-4">
+                <h5 class="fw-bold text-navy mb-3">Assign Outage</h5>
+                <form id="assignmentForm">
+                  <div class="mb-3"><label class="form-label" for="assignmentOutageSelect">Outage</label><select class="form-select" id="assignmentOutageSelect" required></select></div>
+                  <div class="mb-3"><label class="form-label" for="assignmentOfficerSelect">Active Officer</label><select class="form-select" id="assignmentOfficerSelect" required></select></div>
+                  <div id="assignmentFormMessage" class="small mb-2" role="status"></div>
+                  <button type="submit" class="btn btn-pg-primary">Assign Officer</button>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="pg-card p-4">
+                <h5 class="fw-bold text-navy mb-3">Outage Assignments</h5>
+                <div class="table-responsive"><table class="table pg-table mb-0">
+                  <thead><tr><th>Outage</th><th>Officer</th><th>Status</th><th>Assigned</th><th>Update</th></tr></thead>
+                  <tbody id="adminAssignmentsBody"><tr><td colspan="5" class="text-center text-muted py-4">Loading assignments...</td></tr></tbody>
+                </table></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REPORTS & ANALYTICS -->
         <section id="viewReports" class="dashboard-view">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <h5 class="fw-bold text-navy mb-0">Consumption & Revenue Analytics</h5>
-              <small class="text-muted">Interactive reports across time periods and distribution zones</small>
+              <small class="text-muted">Charts summarize returned backend consumption and bill records.</small>
             </div>
             <div class="btn-group" role="group">
               <button type="button" class="btn btn-outline-primary active" data-report-period="daily">Daily</button>
@@ -318,14 +514,20 @@
           <div class="row g-3">
             <div class="col-lg-7">
               <div class="pg-card p-4 h-100">
-                <h6 class="fw-bold text-navy mb-3" id="reportPeriodTitle">Daily Electricity Consumption (MWh)</h6>
-                <div style="height:280px"><canvas id="reportConsumptionChart"></canvas></div>
+                <h6 class="fw-bold text-navy mb-3" id="reportPeriodTitle">Electricity Consumption</h6>
+                <div style="height:280px">
+                  <canvas id="reportConsumptionChart" class="d-none" aria-label="Consumption analytics"></canvas>
+                  <div id="reportConsumptionEmpty" class="h-100 d-flex align-items-center justify-content-center text-muted text-center">No consumption records are available.</div>
+                </div>
               </div>
             </div>
             <div class="col-lg-5">
               <div class="pg-card p-4 h-100">
-                <h6 class="fw-bold text-navy mb-3">Revenue Analytics ($)</h6>
-                <div style="height:280px"><canvas id="reportRevenueChart"></canvas></div>
+                <h6 class="fw-bold text-navy mb-3">Billed Amount by Billing Month ($)</h6>
+                <div style="height:280px">
+                  <canvas id="reportRevenueChart" class="d-none" aria-label="Billed amount analytics"></canvas>
+                  <div id="reportRevenueEmpty" class="h-100 d-flex align-items-center justify-content-center text-muted text-center">No bill records are available.</div>
+                </div>
               </div>
             </div>
           </div>
@@ -347,29 +549,23 @@
             <input type="hidden" id="editCustId" />
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label fw-medium">Full Name</label>
-                <input type="text" class="form-control" id="custFormName" required />
+                <label class="form-label fw-medium" for="custFormName">Full Name</label>
+                <input type="text" class="form-control" id="custFormName" maxlength="120" required />
               </div>
               <div class="col-md-6">
-                <label class="form-label fw-medium">Phone</label>
-                <input type="text" class="form-control" id="custFormPhone" required />
+                <label class="form-label fw-medium" for="custFormPhone">Phone</label>
+                <input type="text" class="form-control" id="custFormPhone" maxlength="32" required />
               </div>
               <div class="col-12">
-                <label class="form-label fw-medium">Email</label>
+                <label class="form-label fw-medium" for="custFormEmail">Email</label>
                 <input type="email" class="form-control" id="custFormEmail" required />
               </div>
               <div class="col-md-6">
-                <label class="form-label fw-medium">Area</label>
-                <select class="form-select" id="custFormArea">
-                  <option>North Zone</option>
-                  <option>Central Hub</option>
-                  <option>East Sector</option>
-                  <option>West Industrial</option>
-                  <option>South District</option>
-                </select>
+                <label class="form-label fw-medium" for="custFormArea">Area</label>
+                <input type="text" class="form-control" id="custFormArea" maxlength="80" required />
               </div>
               <div class="col-md-6">
-                <label class="form-label fw-medium">Connection Type</label>
+                <label class="form-label fw-medium" for="custFormType">Connection Type</label>
                 <select class="form-select" id="custFormType">
                   <option>Residential</option>
                   <option>Commercial</option>
@@ -377,17 +573,18 @@
                 </select>
               </div>
               <div class="col-md-6">
-                <label class="form-label fw-medium">Status</label>
+                <label class="form-label fw-medium" for="custFormStatus">Status</label>
                 <select class="form-select" id="custFormStatus">
                   <option>Active</option>
                   <option>Inactive</option>
                 </select>
               </div>
-              <div class="col-md-6">
-                <label class="form-label fw-medium">Monthly Units (kWh)</label>
-                <input type="number" class="form-control" id="custFormUnits" value="350" min="0" />
+              <div class="col-12" id="customerAddressGroup">
+                <label class="form-label fw-medium" for="custFormAddress">Address</label>
+                <input type="text" class="form-control" id="custFormAddress" maxlength="255" />
               </div>
             </div>
+            <div id="customerFormMessage" class="small mt-3" role="status"></div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
@@ -398,9 +595,26 @@
     </div>
   </div>
 
+  <!-- Customer Details -->
+  <div class="modal fade" id="customerDetailsModal" tabindex="-1" aria-labelledby="customerDetailsTitle">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-navy text-white">
+          <h6 class="modal-title fw-bold" id="customerDetailsTitle">Customer Details</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="customerDetailsMessage" class="small mb-3" role="status">Loading customer details...</div>
+          <button id="customerDetailsRetry" type="button" class="btn btn-sm btn-outline-primary d-none mb-3">Retry</button>
+          <div id="customerDetailsContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="assets/js/data.js"></script>
+  <script src="assets/js/api.js"></script>
   <script src="assets/js/dashboard.js"></script>
   <script src="assets/js/admin.js"></script>
 </body>

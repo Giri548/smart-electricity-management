@@ -21,6 +21,16 @@ document.addEventListener('DOMContentLoaded', () => {
     authAlert.classList.add('d-none');
   }
 
+  function setFormLoading(form, loading, label) {
+    const button = form.querySelector('[type="submit"]');
+    if (!button.dataset.idleContent) button.dataset.idleContent = button.innerHTML;
+    button.disabled = loading;
+    form.setAttribute('aria-busy', String(loading));
+    button.innerHTML = loading
+      ? `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>${label}`
+      : button.dataset.idleContent;
+  }
+
   function switchTab(mode) {
     clearAlert();
     if (mode === 'register') {
@@ -43,24 +53,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   if (params.get('mode') === 'register') switchTab('register');
 
-  // Auto-fill demo email on role switch
   document.querySelectorAll('input[name="loginRole"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-      if (radio.value === 'customer') loginEmail.value = 'customer@powergrid.com';
-      if (radio.value === 'admin') loginEmail.value = 'admin@powergrid.com';
-      if (radio.value === 'officer') loginEmail.value = 'officer@powergrid.com';
-      loginPassword.value = 'password123';
-      clearAlert();
-    });
+    radio.addEventListener('change', clearAlert);
   });
 
   document.getElementById('forgotPassLink').addEventListener('click', (e) => {
     e.preventDefault();
-    showAlert('Demo Mode: Use password "password123" for all sample accounts.', 'info');
+    showAlert('Password reset is not available yet. Please contact PowerGrid support.', 'info');
   });
 
   // Login submit
-  loginForm.addEventListener('submit', (e) => {
+  loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAlert();
 
@@ -73,39 +76,34 @@ document.addEventListener('DOMContentLoaded', () => {
       showAlert('Please enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
-      showAlert('Password must be at least 6 characters long.');
+    if (password.length < 8) {
+      showAlert('Password must be at least 8 characters long.');
       return;
     }
 
-    const users = pgGet(PG_KEYS.USERS);
-    const user = users.find(u => u.email.toLowerCase() === email && u.password === password && u.role === role);
-
-    if (!user) {
-      showAlert(`Invalid ${role} credentials. Please check the demo accounts on the left.`);
-      return;
+    setFormLoading(loginForm, true, 'Signing in…');
+    try {
+      const result = await PG_API.request('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, role })
+      });
+      const destination = PG_API.dashboardPath(result.user?.role);
+      if (!destination) throw new Error('The server returned an unsupported account role.');
+      PG_API.setSession(result.token, result.user, document.getElementById('rememberMe').checked);
+      loginPassword.value = '';
+      showAlert(`Welcome back, ${result.user.name}! Redirecting...`, 'success');
+      setTimeout(() => {
+        window.location.href = destination;
+      }, 600);
+    } catch (error) {
+      showAlert(error.message);
+    } finally {
+      setFormLoading(loginForm, false);
     }
-
-    pgSetSession({
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      customerId: user.customerId || null,
-      employeeId: user.employeeId || null
-    });
-
-    showAlert(`Welcome back, ${user.name}! Redirecting...`, 'success');
-    setTimeout(() => {
-      if (user.role === 'customer') {
-        window.location.href = 'customer-dashboard.html';
-      } else {
-        window.location.href = 'admin-dashboard.html';
-      }
-    }, 600);
   });
 
   // Register submit
-  registerForm.addEventListener('submit', (e) => {
+  registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAlert();
 
@@ -125,8 +123,8 @@ document.addEventListener('DOMContentLoaded', () => {
       showAlert('Please enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
-      showAlert('Password must be at least 6 characters.');
+    if (password.length < 8) {
+      showAlert('Password must be at least 8 characters.');
       return;
     }
     if (password !== confirm) {
@@ -134,40 +132,27 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const users = pgGet(PG_KEYS.USERS);
-    if (users.some(u => u.email.toLowerCase() === email)) {
-      showAlert('An account with this email already exists.');
-      return;
+    setFormLoading(registerForm, true, 'Creating account…');
+    try {
+      const result = await PG_API.request('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ name, phone, email, area, type, password })
+      });
+      const destination = PG_API.dashboardPath(result.user?.role);
+      if (destination !== 'customer-dashboard.html') {
+        throw new Error('The server returned an unsupported account role.');
+      }
+      PG_API.setSession(result.token, result.user);
+      document.getElementById('regPassword').value = '';
+      document.getElementById('regConfirm').value = '';
+      showAlert('Account created successfully! Redirecting to your dashboard...', 'success');
+      setTimeout(() => {
+        window.location.href = destination;
+      }, 700);
+    } catch (error) {
+      showAlert(error.message);
+    } finally {
+      setFormLoading(registerForm, false);
     }
-
-    const customers = pgGet(PG_KEYS.CUSTOMERS);
-    const newId = 'CUST-' + (1000 + customers.length + 1);
-    const meterNo = 'MTR-' + Math.floor(450000 + Math.random() * 49999);
-
-    customers.push({
-      id: newId,
-      name,
-      email,
-      phone,
-      meterNo,
-      area,
-      type,
-      status: 'Active',
-      monthlyUnits: 0,
-      address: `${area}, Smart City`,
-      joined: new Date().toISOString().split('T')[0]
-    });
-    pgSet(PG_KEYS.CUSTOMERS, customers);
-
-    users.push({ email, password, role: 'customer', name, customerId: newId });
-    pgSet(PG_KEYS.USERS, users);
-
-    pgAddActivity(`New customer ${name} registered (${area})`, 'bi-person-plus', 'primary');
-    pgSetSession({ email, name, role: 'customer', customerId: newId });
-
-    showAlert('Account created successfully! Redirecting to your dashboard...', 'success');
-    setTimeout(() => {
-      window.location.href = 'customer-dashboard.html';
-    }, 700);
   });
 });

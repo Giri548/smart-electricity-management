@@ -2,6 +2,10 @@
    PowerGrid - Shared Dashboard Utilities
    ========================================================= */
 
+function pgFormatCurrency(val) {
+  return '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function pgInitSidebar() {
   const sidebar = document.getElementById('pgSidebar');
   const backdrop = document.getElementById('sidebarBackdrop');
@@ -44,10 +48,42 @@ function pgInitSidebar() {
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
-      pgClearSession();
-      window.location.href = 'auth.html?mode=login';
+      PG_API.logout();
     });
   }
+}
+
+async function pgAuthenticateDashboard(allowedRoles) {
+  const gate = document.getElementById('dashboardAuthGate');
+  const message = document.getElementById('dashboardAuthMessage');
+  const retryButton = document.getElementById('dashboardAuthRetry');
+  const signInLink = document.getElementById('dashboardAuthSignIn');
+  const dashboard = document.getElementById('dashboardShell');
+
+  async function verifySession() {
+    retryButton.disabled = true;
+    retryButton.classList.add('d-none');
+    signInLink.classList.add('d-none');
+    message.textContent = 'Verifying your session...';
+
+    try {
+      const session = await PG_API.requireRoles(allowedRoles);
+      if (!session) return null;
+      gate.classList.add('d-none');
+      dashboard.classList.remove('d-none');
+      return session;
+    } catch (error) {
+      message.textContent = `${error.message} Please retry or sign in again.`;
+      retryButton.classList.remove('d-none');
+      signInLink.classList.remove('d-none');
+      return null;
+    } finally {
+      retryButton.disabled = false;
+    }
+  }
+
+  retryButton.addEventListener('click', verifySession);
+  return verifySession();
 }
 
 function pgToast(message, type = 'success') {
@@ -69,45 +105,4 @@ function pgToast(message, type = 'success') {
   container.appendChild(toast);
   toast.querySelector('.btn-close').addEventListener('click', () => toast.remove());
   setTimeout(() => toast.remove(), 3500);
-}
-
-function pgStatusBadge(status) {
-  const cls = 'status-' + status.toLowerCase().replace(/\s+/g, '-');
-  return `<span class="status-pill ${cls}">${status}</span>`;
-}
-
-function pgDownloadInvoice(billId) {
-  const bills = pgGet(PG_KEYS.BILLS);
-  const bill = bills.find(b => b.id === billId);
-  if (!bill) return;
-
-  const content = [
-    '==========================================',
-    '  POWERGRID SMART ELECTRICITY MANAGEMENT  ',
-    '            OFFICIAL INVOICE              ',
-    '==========================================',
-    `Invoice ID    : ${bill.id}`,
-    `Customer      : ${bill.customerName} (${bill.customerId})`,
-    `Billing Month : ${bill.month}`,
-    `Units Used    : ${bill.units} kWh`,
-    `Rate per kWh  : $${bill.rate.toFixed(2)}`,
-    `Total Amount  : ${pgFormatCurrency(bill.amount)}`,
-    `Due Date      : ${bill.dueDate}`,
-    `Status        : ${bill.status}`,
-    `Paid Date     : ${bill.paidDate}`,
-    '------------------------------------------',
-    'Thank you for choosing PowerGrid Utilities',
-    'Support: 1800-POWER-GRID | support@powergrid-smart.com'
-  ].join('\n');
-
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${bill.id}.txt`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  pgToast(`Invoice ${bill.id} downloaded.`, 'info');
 }

@@ -10,7 +10,15 @@
   <link href="assets/css/styles.css" rel="stylesheet" />
 </head>
 <body>
-  <div class="dashboard-shell">
+  <div id="dashboardAuthGate" class="container min-vh-100 d-flex align-items-center justify-content-center py-4" role="status" aria-live="polite">
+    <div class="pg-card p-4 text-center">
+      <div class="spinner-border spinner-border-sm text-primary mb-3" aria-hidden="true"></div>
+      <p id="dashboardAuthMessage" class="mb-3">Verifying your session...</p>
+      <button id="dashboardAuthRetry" type="button" class="btn btn-outline-primary d-none">Retry</button>
+      <a id="dashboardAuthSignIn" class="btn btn-link d-none" href="auth.html?mode=login">Sign in</a>
+    </div>
+  </div>
+  <div id="dashboardShell" class="dashboard-shell d-none">
     <!-- Sidebar -->
     <aside class="pg-sidebar" id="pgSidebar">
       <div class="pg-sidebar-header">
@@ -42,8 +50,8 @@
         <div class="d-flex align-items-center gap-2 mb-3">
           <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold" style="width:38px;height:38px" id="custAvatar">AS</div>
           <div class="overflow-hidden">
-            <div class="text-white fw-semibold small text-truncate" id="custNameDisplay">Aarav Sharma</div>
-            <div class="text-white-50" style="font-size:0.74rem" id="custMeterDisplay">MTR-448901</div>
+            <div class="text-white fw-semibold small text-truncate" id="custNameDisplay">—</div>
+            <div class="text-white-50" style="font-size:0.74rem" id="custMeterDisplay">—</div>
           </div>
         </div>
         <button class="btn btn-outline-light btn-sm w-100" id="logoutBtn">
@@ -60,27 +68,40 @@
           <button class="btn btn-light d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
           <div>
             <h5 class="mb-0 fw-bold text-navy" id="topbarPageTitle">Customer Dashboard</h5>
-            <div class="small text-muted">Smart Meter ID: <span id="topbarMeter">MTR-448901</span></div>
+            <div class="small text-muted">Smart Meter ID: <span id="topbarMeter">—</span></div>
           </div>
         </div>
         <div class="d-flex align-items-center gap-2">
-          <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 d-none d-sm-inline-flex align-items-center gap-2">
-            <span class="live-dot"></span> Supply Active
+          <span id="custStatusBadge" class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-2 d-none d-sm-inline-flex">
+            Account status unavailable
           </span>
         </div>
       </header>
 
       <main class="pg-content">
+        <div id="customerDataNotice" class="alert alert-info d-flex justify-content-between align-items-center gap-3" role="status" aria-live="polite">
+          <span id="customerDataMessage">Loading your account data...</span>
+          <button id="customerDataRetry" type="button" class="btn btn-sm btn-outline-primary d-none">Retry</button>
+        </div>
         <!-- OVERVIEW VIEW -->
         <section id="viewOverview" class="dashboard-view active">
+          <div class="pg-card p-3 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div>
+                <h6 class="fw-bold text-navy mb-1">Customer Profile</h6>
+                <div id="custProfileDetails" class="small text-muted">Profile details will appear when loaded.</div>
+              </div>
+              <div id="custMeterDetails" class="small text-muted">Meter details will appear when loaded.</div>
+            </div>
+          </div>
           <!-- KPI Row -->
           <div class="row g-3 mb-4">
             <div class="col-sm-6 col-xl-3">
               <div class="kpi-card d-flex justify-content-between align-items-start">
                 <div>
-                  <div class="kpi-label mb-1">Total Consumption (MTD)</div>
-                  <div class="kpi-value" id="kpiCurrUnits">428 kWh</div>
-                  <div class="small text-warning mt-1"><i class="bi bi-arrow-up-right"></i> +9.1% vs last month</div>
+                  <div class="kpi-label mb-1">Recorded Consumption</div>
+                  <div class="kpi-value" id="kpiCurrUnits">—</div>
+                  <div class="small text-muted mt-1">Total of returned consumption periods</div>
                 </div>
                 <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-lightning-charge"></i></div>
               </div>
@@ -88,9 +109,9 @@
             <div class="col-sm-6 col-xl-3">
               <div class="kpi-card d-flex justify-content-between align-items-start">
                 <div>
-                  <div class="kpi-label mb-1">Current Month Bill</div>
-                  <div class="kpi-value" id="kpiCurrBill">$64.92</div>
-                  <div class="small text-muted mt-1">Due: 05 Jan 2027</div>
+                  <div class="kpi-label mb-1">Latest Bill</div>
+                  <div class="kpi-value" id="kpiCurrBill">—</div>
+                  <div class="small text-muted mt-1" id="kpiBillNote">No bill records loaded</div>
                 </div>
                 <div class="kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-receipt"></i></div>
               </div>
@@ -98,9 +119,9 @@
             <div class="col-sm-6 col-xl-3">
               <div class="kpi-card d-flex justify-content-between align-items-start">
                 <div>
-                  <div class="kpi-label mb-1">Previous Month Usage</div>
-                  <div class="kpi-value" id="kpiPrevUnits">392 kWh</div>
-                  <div class="small text-success mt-1"><i class="bi bi-check-circle"></i> Bill Paid ($59.88)</div>
+                  <div class="kpi-label mb-1">Meters Assigned</div>
+                  <div class="kpi-value" id="kpiPrevUnits">—</div>
+                  <div class="small text-muted mt-1" id="kpiMeterNote">No meter records loaded</div>
                 </div>
                 <div class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-bar-chart"></i></div>
               </div>
@@ -109,8 +130,8 @@
               <div class="kpi-card d-flex justify-content-between align-items-start">
                 <div>
                   <div class="kpi-label mb-1">Payment Status</div>
-                  <div class="mt-2" id="kpiPayStatus"><span class="status-pill status-pending">Pending</span></div>
-                  <div class="small text-muted mt-2">Auto-pay disabled</div>
+                  <div class="mt-2" id="kpiPayStatus">—</div>
+                  <div class="small text-muted mt-2" id="kpiPaymentNote">No payment status records loaded</div>
                 </div>
                 <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-wallet2"></i></div>
               </div>
@@ -124,17 +145,24 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <div>
                     <h6 class="fw-bold text-navy mb-0">Electricity Consumption Trend (kWh)</h6>
-                    <small class="text-muted">Monthly usage comparison over the last 6 months</small>
+                    <small class="text-muted">Recorded meter consumption grouped by month</small>
                   </div>
                 </div>
-                <div style="height:260px"><canvas id="custMonthlyChart"></canvas></div>
+                <div style="height:260px">
+                  <canvas id="custMonthlyChart" class="d-none" aria-label="Monthly electricity consumption chart"></canvas>
+                  <div id="custMonthlyChartEmpty" class="h-100 d-flex align-items-center justify-content-center text-muted text-center">
+                    No electricity consumption records are available.
+                  </div>
+                </div>
               </div>
             </div>
             <div class="col-lg-4">
               <div class="pg-card p-4 h-100">
-                <h6 class="fw-bold text-navy mb-0">Usage by Appliance</h6>
-                <small class="text-muted d-block mb-3">Estimated share this month</small>
-                <div style="height:240px"><canvas id="custApplianceChart"></canvas></div>
+                <h6 class="fw-bold text-navy mb-0">Appliance-Level Usage</h6>
+                <small class="text-muted d-block mb-3">Not provided by the available meter API</small>
+                <div style="height:240px" class="d-flex align-items-center justify-content-center text-muted text-center">
+                  Appliance-level consumption data is unavailable.
+                </div>
               </div>
             </div>
           </div>
@@ -159,7 +187,9 @@
                         <th>Action</th>
                       </tr>
                     </thead>
-                    <tbody id="custRecentBillsBody"></tbody>
+                    <tbody id="custRecentBillsBody">
+                      <tr><td colspan="6" class="text-center text-muted py-4">Loading bills...</td></tr>
+                    </tbody>
                   </table>
                 </div>
               </div>
@@ -167,7 +197,9 @@
             <div class="col-lg-4">
               <div class="pg-card p-4 h-100">
                 <h6 class="fw-bold text-navy mb-3"><i class="bi bi-bell text-warning me-2"></i>Outage Notifications</h6>
-                <div id="custOutageFeed" class="d-flex flex-column gap-3"></div>
+                <div id="custOutageFeed" class="d-flex flex-column gap-3">
+                  <div class="text-muted small">Loading outage reports...</div>
+                </div>
               </div>
             </div>
           </div>
@@ -179,7 +211,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
                 <h5 class="fw-bold text-navy mb-0">Your Monthly Electricity Bills</h5>
-                <small class="text-muted">Pay pending invoices and download official statements</small>
+                <small class="text-muted">Bill status is informational. This portal does not process payments.</small>
               </div>
             </div>
             <div class="table-responsive">
@@ -195,7 +227,30 @@
                     <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody id="custAllBillsBody"></tbody>
+                <tbody id="custAllBillsBody">
+                  <tr><td colspan="7" class="text-center text-muted py-4">Loading bills...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pg-card p-4 mt-4">
+            <div class="mb-3">
+              <h5 class="fw-bold text-navy mb-0">Payment Status History</h5>
+              <small class="text-muted">These are recorded backend statuses only; no money is transferred.</small>
+            </div>
+            <div class="table-responsive">
+              <table class="table pg-table mb-0">
+                <thead>
+                  <tr>
+                    <th>Record</th>
+                    <th>Invoice</th>
+                    <th>Status</th>
+                    <th>Recorded At</th>
+                  </tr>
+                </thead>
+                <tbody id="custPaymentsBody">
+                  <tr><td colspan="4" class="text-center text-muted py-4">Loading payment records...</td></tr>
+                </tbody>
               </table>
             </div>
           </div>
@@ -210,8 +265,8 @@
                 <p class="text-muted small mb-3">Alert our grid team about power loss in your area.</p>
                 <form id="custReportOutageForm">
                   <div class="mb-3">
-                    <label class="form-label fw-medium">Affected Area</label>
-                    <select class="form-select" id="custOutageArea">
+                    <label class="form-label fw-medium" for="custOutageArea">Affected Area</label>
+                    <select class="form-select" id="custOutageArea" required>
                       <option>North Zone</option>
                       <option>Central Hub</option>
                       <option>East Sector</option>
@@ -220,9 +275,10 @@
                     </select>
                   </div>
                   <div class="mb-3">
-                    <label class="form-label fw-medium">Issue Description</label>
+                    <label class="form-label fw-medium" for="custOutageReason">Issue Description</label>
                     <textarea class="form-control" id="custOutageReason" rows="3" required placeholder="e.g. No power on 4th Street since 10:30 AM"></textarea>
                   </div>
+                  <div id="custOutageFormMessage" class="alert alert-danger d-none" role="alert"></div>
                   <button type="submit" class="btn btn-pg-primary w-100">
                     <i class="bi bi-send me-1"></i>Submit Outage Report
                   </button>
@@ -243,7 +299,9 @@
                         <th>Status</th>
                       </tr>
                     </thead>
-                    <tbody id="custOutageTableBody"></tbody>
+                    <tbody id="custOutageTableBody">
+                      <tr><td colspan="5" class="text-center text-muted py-4">Loading outage reports...</td></tr>
+                    </tbody>
                   </table>
                 </div>
               </div>
@@ -256,7 +314,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="assets/js/data.js"></script>
+  <script src="assets/js/api.js"></script>
   <script src="assets/js/dashboard.js"></script>
   <script src="assets/js/customer.js"></script>
 </body>
