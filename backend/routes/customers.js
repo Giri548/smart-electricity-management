@@ -106,7 +106,17 @@ router.get('/:id/meters', async (req, res, next) => {
 router.post('/:id/meters', authorizeRoles('admin'), async (req, res, next) => {
   try {
     const meterNumber = String(req.body.meterNumber || '').trim();
-    if (!meterNumber) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'meterNumber is required' } });
+    if (!meterNumber || meterNumber.length > 32) {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'meterNumber must be a non-empty string of at most 32 characters' } });
+    }
+    const pool = getPool();
+    const [customers] = await pool.execute(
+      'SELECT id FROM customers WHERE id = ? AND status = ? LIMIT 1',
+      [req.params.id, 'Active']
+    );
+    if (!customers.length) {
+      return res.status(404).json({ error: { code: 'CUSTOMER_NOT_FOUND', message: 'Active customer not found' } });
+    }
     const id = crypto.randomUUID();
     await getPool().execute(
       'INSERT INTO meters (id, customer_id, meter_number, status, installed_at) VALUES (?, ?, ?, ?, CURDATE())',
