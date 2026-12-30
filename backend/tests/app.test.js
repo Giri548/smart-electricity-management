@@ -4,7 +4,7 @@ const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const app = require('../app');
 const env = require('../config/env');
-const { closePool } = require('../database/pool');
+const { closePool, getPool } = require('../database/pool');
 
 describe('PowerGrid application', () => {
   afterAll(async () => {
@@ -125,17 +125,46 @@ describe('PowerGrid application', () => {
     }
   });
 
-  test('customer role is denied access to staff grid routes', async () => {
+  test('authorization uses the current database role instead of a stale JWT role', async () => {
     const token = jwt.sign(
-      { sub: 'customer-1', role: 'customer', email: 'customer@example.com' },
+      { sub: 'customer-1', role: 'admin', email: 'customer@example.com' },
       process.env.JWT_SECRET
     );
-    const response = await request(app)
-      .get('/api/v1/grid/zones')
-      .set('Authorization', `Bearer ${token}`);
+    const execute = jest.spyOn(getPool(), 'execute')
+      .mockResolvedValue([[{ role: 'customer', is_active: 1 }]]);
+    let response;
+    try {
+      response = await request(app)
+        .get('/api/v1/grid/zones')
+        .set('Authorization', `Bearer ${token}`);
+    } finally {
+      execute.mockRestore();
+    }
 
     expect(response.status).toBe(403);
     expect(response.body.error.code).toBe('FORBIDDEN');
+  });
+
+  test.each([
+    ['inactive account', [{ role: 'customer', is_active: 0 }]],
+    ['deleted account', []]
+  ])('auth me rejects a valid token for a %s', async (_label, users) => {
+    const token = jwt.sign(
+      { sub: 'user-1', role: 'customer', email: 'customer@example.com' },
+      process.env.JWT_SECRET
+    );
+    const execute = jest.spyOn(getPool(), 'execute').mockResolvedValue([users]);
+    let response;
+    try {
+      response = await request(app)
+        .get('/api/v1/auth/me')
+        .set('Authorization', `Bearer ${token}`);
+    } finally {
+      execute.mockRestore();
+    }
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('INVALID_TOKEN');
   });
 
   test('reading validation rejects missing data before database access', async () => {
@@ -143,10 +172,17 @@ describe('PowerGrid application', () => {
       { sub: 'officer-1', role: 'officer', email: 'officer@example.com' },
       process.env.JWT_SECRET
     );
-    const response = await request(app)
-      .post('/api/v1/readings')
-      .set('Authorization', `Bearer ${token}`)
-      .send({});
+    const execute = jest.spyOn(getPool(), 'execute')
+      .mockResolvedValue([[{ role: 'officer', is_active: 1 }]]);
+    let response;
+    try {
+      response = await request(app)
+        .post('/api/v1/readings')
+        .set('Authorization', `Bearer ${token}`)
+        .send({});
+    } finally {
+      execute.mockRestore();
+    }
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
