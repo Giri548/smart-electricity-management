@@ -33,17 +33,44 @@ router.post('/', authorizeRoles('admin'), async (req, res, next) => {
     if (!outageId || !officerId) {
       return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'outageId and officerId are required' } });
     }
-    const [officers] = await getPool().execute(
-      'SELECT id FROM users WHERE id = ? AND role = ? AND is_active = TRUE LIMIT 1',
-      [officerId, 'officer']
-    );
-    if (!officers.length) return res.status(400).json({ error: { code: 'INVALID_OFFICER', message: 'An active officer account is required' } });
-    const id = crypto.randomUUID();
-    await getPool().execute(
-      'INSERT INTO outage_assignments (id, outage_id, officer_id) VALUES (?, ?, ?)',
-      [id, outageId, officerId]
-    );
-    res.status(201).json({ assignmentId: id, status: 'Assigned' });
+    const pool = getPool();
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [outages] = await connection.execute('SELECT id FROM outages WHERE id = ? LIMIT 1', [outageId]);
+      if (!outages.length) {
+        await connection.rollback();
+        return res.status(404).json({ error: { code: 'OUTAGE_NOT_FOUND', message: 'Outage not found' } });
+      }
+      const [officers] = await connection.execute(
+        'SELECT id FROM users WHERE id = ? AND role = ? AND is_active = TRUE LIMIT 1',
+        [officerId, 'officer']
+      );
+      if (!officers.length) {
+        await connection.rollback();
+        return res.status(400).json({ error: { code: 'INVALID_OFFICER', message: 'An active officer account is required' } });
+      }
+      const [existing] = await connection.execute(
+        'SELECT id FROM outage_assignments WHERE outage_id = ? AND officer_id = ? LIMIT 1',
+        [outageId, officerId]
+      );
+      if (existing.length) {
+        await connection.rollback();
+        return res.status(409).json({ error: { code: 'ASSIGNMENT_EXISTS', message: 'This officer is already assigned to the outage' } });
+      }
+      const id = crypto.randomUUID();
+      await connection.execute(
+        'INSERT INTO outage_assignments (id, outage_id, officer_id) VALUES (?, ?, ?)',
+        [id, outageId, officerId]
+      );
+      await connection.commit();
+      res.status(201).json({ assignmentId: id, status: 'Assigned' });
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
   } catch (error) {
     next(error);
   }
